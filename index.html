@@ -439,6 +439,28 @@
       margin-top: 18px;
     }
 
+    .home-section {
+      margin-top: 38px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+    }
+
+    .section-heading > p {
+      max-width: 42ch;
+      margin: 0;
+      font-size: 14px;
+    }
+
     .learning-path-grid,
     .glossary-grid {
       display: grid;
@@ -447,11 +469,16 @@
       margin: 16px 0 24px;
     }
 
+    .learning-path-grid {
+      list-style: none;
+      padding: 0;
+    }
+
     .path-card,
     .glossary-term {
       min-width: 0;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--surface);
       padding: 16px;
     }
@@ -461,6 +488,7 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 10px;
+      margin: 0;
     }
 
     .path-card h3 {
@@ -475,7 +503,8 @@
       line-height: 1.6;
     }
 
-    .path-step {
+    .path-step,
+    .module-number {
       color: var(--accent);
       font-size: 12px;
       font-weight: 600;
@@ -485,6 +514,101 @@
 
     .path-card .btn {
       margin-top: auto;
+    }
+
+    .progress-section {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .progress-percent {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .progress-section .metrics-grid {
+      margin: 16px 0 8px;
+    }
+
+    .progress-section .metric-card {
+      background: var(--bg);
+    }
+
+    .metric-val span {
+      color: var(--text-dim);
+      font-size: 13px;
+      font-weight: 400;
+    }
+
+    .next-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+    }
+
+    .next-step .kicker {
+      margin-bottom: 4px;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .module-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+    }
+
+    .module-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .module-card strong {
+      font-size: 16px;
+    }
+
+    .module-summary {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .module-meta {
+      margin-top: auto;
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    .home-note {
+      margin-top: 16px;
+    }
+
+    .home-note summary {
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 500;
     }
 
     .glossary-term dt {
@@ -1237,9 +1361,12 @@
       }
       .grid-2,
       .cards-grid,
-      .learning-path-grid,
       .glossary-grid {
         grid-template-columns: 1fr;
+      }
+      .learning-path-grid,
+      .module-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .kbd {
         display: none;
@@ -1266,6 +1393,28 @@
       }
       .reader {
         padding: 24px 14px 56px;
+      }
+      .home-section {
+        margin-top: 30px;
+      }
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .learning-path-grid,
+      .module-grid {
+        grid-template-columns: 1fr;
+      }
+      .progress-section {
+        padding: 14px;
+      }
+      .next-step {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .next-step .btn {
+        width: 100%;
       }
       h1 {
         font-size: clamp(23px, 7vw, 28px);
@@ -2518,63 +2667,57 @@
       const total = ALL_CHAPTERS.length + ALL_EXERCISES.length;
       const pct = Math.round(((chRead + exDone) / total) * 100);
       const next = findNextPending();
+      const moduleOrder = ['A', 'BD', 'C', 'E', 'F'];
 
       el.innerHTML =
         '<section class="home-hero" aria-labelledby="home-title">' +
-          '<div class="kicker">CatSkills 2027 · Ruta práctica de aprendizaje</div>' +
-          '<h1 id="home-title">Aprende desarrollo web desde cero</h1>' +
-          '<p class="lead home-lead">Entiende cómo se construyen las páginas web, practica con ejemplos pequeños y avanza desde HTML y CSS hasta JavaScript, APIs y bases de datos. No necesitas experiencia previa.</p>' +
-          '<p class="home-meta">La guía funciona sin conexión y no necesita instalar frameworks. Los enlaces a documentación oficial sí requieren Internet.</p>' +
+          '<div class="kicker">CatSkills 2027 · Guía para principiantes</div>' +
+          '<h1 id="home-title">Aprende desarrollo web, paso a paso</h1>' +
+          '<p class="lead home-lead">Empieza por la estructura de una página, aprende a darle estilo y continúa con programación, APIs y datos. No necesitas experiencia previa.</p>' +
+          '<p class="home-meta">Puedes usar esta guía sin conexión. Solo los enlaces externos necesitan Internet.</p>' +
           '<div class="home-actions">' +
-            '<button type="button" class="btn btn-primary" data-nav="A" data-chap="A5">Empezar por HTML</button>' +
-            '<button type="button" class="btn" data-nav="E" data-chap="E1">Ver fundamentos de JavaScript</button>' +
+            '<button type="button" class="btn btn-primary" data-nav="A" data-chap="A5">Empezar: estructura HTML</button>' +
+            '<a class="btn" href="#modules">Ver todos los módulos</a>' +
           '</div>' +
         '</section>' +
-        '<section aria-labelledby="progress-title">' +
-          '<h2 id="progress-title">Tu progreso</h2>' +
+        '<section class="home-section" aria-labelledby="roadmap-title">' +
+          '<div class="section-heading"><div><div class="kicker">Orden recomendado</div><h2 id="roadmap-title">Sigue estos pasos</h2></div><p>Avanza en orden; cada tema usa lo aprendido en el anterior.</p></div>' +
+          '<ol class="learning-path-grid">' +
+            '<li class="path-card"><span class="path-step">Primero</span><h3>Organiza el contenido</h3><p>Usa HTML para crear títulos, secciones, enlaces y formularios.</p><button type="button" class="btn btn-sm" data-nav="A" data-chap="A5">Aprender HTML</button></li>' +
+            '<li class="path-card"><span class="path-step">Después</span><h3>Diseña la página</h3><p>Aplica CSS para controlar el aspecto y adaptarlo a cualquier pantalla.</p><button type="button" class="btn btn-sm" data-nav="A" data-chap="A6">Aprender CSS</button></li>' +
+            '<li class="path-card"><span class="path-step">A continuación</span><h3>Añade interacción</h3><p>Con JavaScript, responde a acciones y trabaja con información.</p><button type="button" class="btn btn-sm" data-nav="E" data-chap="E1">Aprender JavaScript</button></li>' +
+            '<li class="path-card"><span class="path-step">Por último</span><h3>Conecta con servicios</h3><p>Explora peticiones HTTP, APIs y bases de datos para intercambiar información.</p><button type="button" class="btn btn-sm" data-nav="C" data-chap="C1">Aprender APIs</button></li>' +
+          '</ol>' +
+        '</section>' +
+        '<section class="home-section progress-section" aria-labelledby="progress-title">' +
+          '<div class="section-heading"><div><div class="kicker">Tu recorrido</div><h2 id="progress-title">Progreso guardado</h2></div><span class="progress-percent">' + pct + '%</span></div>' +
           '<div class="progress-track" role="progressbar" aria-label="Progreso de capítulos y ejercicios" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
-          '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-dim);margin-top:6px;"><span>Capítulos y ejercicios completados</span><span class="mono">' + pct + '%</span></div>' +
           '<div class="metrics-grid">' +
-            '<div class="metric-card"><div class="metric-label">Capítulos leídos</div><div class="metric-val">' + chRead + '/' + ALL_CHAPTERS.length + '</div></div>' +
-            '<div class="metric-card"><div class="metric-label">Ejercicios completados</div><div class="metric-val">' + exDone + '/' + ALL_EXERCISES.length + '</div></div>' +
+            '<div class="metric-card"><div class="metric-label">Lecciones leídas</div><div class="metric-val">' + chRead + ' <span>/ ' + ALL_CHAPTERS.length + '</span></div></div>' +
+            '<div class="metric-card"><div class="metric-label">Ejercicios terminados</div><div class="metric-val">' + exDone + ' <span>/ ' + ALL_EXERCISES.length + '</span></div></div>' +
           '</div>' +
-          '<p class="home-meta">El avance se guarda solo en este navegador; no se envía a ningún servidor.</p>' +
+          '<p class="home-meta">El progreso se guarda en este navegador y no se envía a ningún servidor.</p>' +
         '</section>' +
         (next && (chRead + exDone > 0)
-          ? '<div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">' +
-              '<div><div style="font-size:13px;color:var(--text-dim);">Siguiente ejercicio pendiente</div><div style="font-weight:600;">' + escapeHtml(next.ex.id + ' · ' + next.ex.title) + '</div></div>' +
-              '<button type="button" class="btn btn-primary btn-sm" data-nav="' + next.mod + '" data-tab="ejercicios" data-exidx="' + next.idx + '">Abrir ejercicio</button>' +
-            '</div>'
+          ? '<section class="next-step" aria-label="Continuar aprendiendo"><div><div class="kicker">Continúa donde lo dejaste</div><strong>' + escapeHtml(next.ex.id + ' · ' + next.ex.title) + '</strong></div><button type="button" class="btn btn-primary btn-sm" data-nav="' + next.mod + '" data-tab="ejercicios" data-exidx="' + next.idx + '">Continuar</button></section>'
           : '') +
-        '<section aria-labelledby="path-title">' +
-          '<h2 id="path-title">Sigue esta ruta recomendada</h2>' +
-          '<p class="lead">Cada paso prepara el siguiente. Lee la idea, prueba el ejemplo y cambia algo pequeño para comprobar qué ocurre.</p>' +
-          '<div class="learning-path-grid">' +
-            '<article class="path-card"><span class="path-step">Paso 1 · Estructura</span><h3>HTML con significado</h3><p>Aprende a organizar títulos, secciones, enlaces y formularios para que una página tenga una estructura clara y accesible.</p><button type="button" class="btn btn-sm" data-nav="A" data-chap="A5">Abrir HTML</button></article>' +
-            '<article class="path-card"><span class="path-step">Paso 2 · Presentación</span><h3>CSS y diseño adaptable</h3><p>Controla el espacio, el tamaño y la distribución; luego adapta la interfaz a pantallas pequeñas y grandes.</p><button type="button" class="btn btn-sm" data-nav="A" data-chap="A6">Abrir CSS</button></article>' +
-            '<article class="path-card"><span class="path-step">Paso 3 · Interacción</span><h3>JavaScript en el navegador</h3><p>Usa variables, funciones, eventos y datos para que los controles respondan a las acciones de quien visita la web.</p><button type="button" class="btn btn-sm" data-nav="E" data-chap="E1">Abrir JavaScript</button></article>' +
-            '<article class="path-card"><span class="path-step">Paso 4 · Comunicación</span><h3>HTTP y APIs</h3><p>Descubre cómo el navegador solicita datos a un servidor y cómo una API responde con estados y JSON.</p><button type="button" class="btn btn-sm" data-nav="C" data-chap="C1">Abrir HTTP y APIs</button></article>' +
+        '<section class="home-section" id="modules" aria-labelledby="modules-title">' +
+          '<div class="section-heading"><div><div class="kicker">Consulta el contenido</div><h2 id="modules-title">Todos los módulos</h2></div><p>Elige un módulo para ver sus lecciones y ejercicios.</p></div>' +
+          '<div class="module-grid">' +
+            moduleOrder.map((k, index) => {
+              const m = MODULES[k];
+              return '<button type="button" class="module-card" data-nav="' + k + '"><span class="module-number">Módulo ' + (index + 1) + '</span><strong>' + escapeHtml(m.title) + '</strong><span class="module-summary">' + escapeHtml(m.summary) + '</span><span class="module-meta">' + escapeHtml(m.hours) + ' <span aria-hidden="true">·</span> ' + escapeHtml(countModProgress(k)) + ' completados</span></button>';
+            }).join('') +
           '</div>' +
         '</section>' +
-        '<section aria-labelledby="glossary-title">' +
-          '<h2 id="glossary-title">Cinco palabras para empezar</h2>' +
-          '<dl class="glossary-grid">' +
-            '<div class="glossary-term"><dt>HTML</dt><dd>El lenguaje que define la estructura y el significado del contenido.</dd></div>' +
-            '<div class="glossary-term"><dt>CSS</dt><dd>Las reglas que controlan la presentación y la adaptación a distintos tamaños de pantalla.</dd></div>' +
-            '<div class="glossary-term"><dt>JavaScript</dt><dd>El lenguaje que añade comportamiento e interacción en el navegador.</dd></div>' +
-            '<div class="glossary-term"><dt>Servidor y API</dt><dd>El servidor procesa una petición; la API describe cómo pedirle o enviarle datos.</dd></div>' +
-            '<div class="glossary-term"><dt>Base de datos</dt><dd>Un sistema que guarda información de forma organizada para consultarla después.</dd></div>' +
-          '</dl>' +
-        '</section>' +
-        '<aside class="home-note"><strong>Consejo para aprender:</strong> no memorices todo de una vez. Haz una lección corta, escribe el ejemplo con tus propias manos y cambia un detalle. En proyectos reales, los frameworks se aprenden después de entender estos fundamentos.</aside>' +
-        '<h2>Mapa completo de módulos</h2>' +
-        '<div class="table-wrap"><table><thead><tr><th>Módulo</th><th>Qué aprenderás</th><th>Tiempo</th><th>Avance</th></tr></thead><tbody>' +
-          ['A', 'BD', 'C', 'E', 'F'].map(k => {
-            const m = MODULES[k];
-            return '<tr class="clickable-row" data-nav="' + k + '"><td><strong>' + escapeHtml(m.title) + '</strong></td><td>' + escapeHtml(m.summary) + '</td><td class="mono">' + escapeHtml(m.hours) + '</td><td class="mono">' + escapeHtml(countModProgress(k)) + '</td></tr>';
-          }).join('') +
-        '</tbody></table></div>' +
-        '<details class="home-note"><summary>Retos de repaso para cuando ya tengas las bases</summary><ul>' +
+        '<details class="home-note"><summary>¿Qué significan HTML, CSS, API y base de datos?</summary><dl class="glossary-grid">' +
+          '<div class="glossary-term"><dt>HTML</dt><dd>Define la estructura y el significado del contenido.</dd></div>' +
+          '<div class="glossary-term"><dt>CSS</dt><dd>Controla la presentación y el diseño adaptable.</dd></div>' +
+          '<div class="glossary-term"><dt>JavaScript</dt><dd>Añade comportamiento e interacción a la página.</dd></div>' +
+          '<div class="glossary-term"><dt>API</dt><dd>Describe cómo intercambiar datos con un servicio.</dd></div>' +
+          '<div class="glossary-term"><dt>Base de datos</dt><dd>Guarda información de forma organizada.</dd></div>' +
+        '</dl></details>' +
+        '<details class="home-note"><summary>Repasar conceptos importantes</summary><ul>' +
           CRITICAL_POINTS.map(p => '<li>' + escapeHtml(p) + '</li>').join('') +
         '</ul></details>';
     }
