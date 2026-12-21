@@ -1245,6 +1245,39 @@
       background: var(--surface-2);
     }
 
+    .inline-checkpoint {
+      margin: 18px 0;
+      border-left: 3px solid var(--accent);
+    }
+
+    .inline-checkpoint h3 {
+      margin: 0 0 12px;
+    }
+
+    .inline-check-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+    }
+
+    .inline-check-options .quiz-opt {
+      margin: 0;
+    }
+
+    .inline-check-feedback:empty {
+      display: none;
+    }
+
+    .inline-check-feedback:not(:empty) {
+      margin-top: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .inline-check-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .quiz-opt.correct {
       border-color: var(--ok);
       background: var(--ok-bg);
@@ -1760,7 +1793,7 @@
             id: 'A1',
             title: 'A1. Modelo Entidad-Relación, cardinalidades y opcionalidad',
             html:
-              '<p>El <strong>modelo Entidad-Relación (E/R)</strong> define la estructura lógica de los datos antes de crear tablas en SQL: <strong>entidades</strong> (futuras tablas), <strong>atributos</strong> (columnas) y <strong>relaciones</strong> (claves primarias y foráneas).</p>' +
+              '<p><strong>Antes de crear tablas, dibuja qué información guardarás y cómo se conecta.</strong> En el modelo Entidad-Relación: una entidad será una tabla, un atributo será una columna y una relación une tablas.</p>' +
               '<h2>Cardinalidades y ubicación de la clave foránea</h2>' +
               '<div class="table-wrap"><table><thead><tr><th>Cardinalidad</th><th>Ejemplo</th><th>Implementación SQL</th></tr></thead><tbody>' +
               '<tr><td><strong>1:1</strong></td><td>Usuario — Perfil</td><td><code>FOREIGN KEY</code> con restricción <code>UNIQUE</code> o compartir la misma <code>PRIMARY KEY</code>.</td></tr>' +
@@ -1781,15 +1814,15 @@
             id: 'A2',
             title: 'A2. Normalización hasta 3FN con ejemplo real',
             html:
-              '<p>Normalizar evita <strong>redundancia</strong> (repetir el mismo texto en decenas de filas) y <strong>anomalías</strong> de actualización o borrado.</p>' +
-              '<h2>Tabla plana sin normalizar (0FN)</h2>' +
+              '<p><strong>Normalizar es separar los datos para no repetirlos.</strong> Así evitas errores al cambiar o borrar información.</p>' +
+              '<h2>El problema: mezclar demasiadas cosas</h2>' +
               codeBlock('pedidos(pedido_id, cliente, ciudad_cliente, productos_lista, categoria)', 'ESQUEMA 0FN') +
               '<h2>1FN — Valores atómicos</h2>' +
-              '<p>Cada celda guarda un único valor indivisible y existe clave primaria. Separamos las líneas de pedido en su propia tabla.</p>' +
+              '<p><strong>1FN:</strong> cada celda guarda un solo dato. Pon cada producto del pedido en una fila propia.</p>' +
               '<h2>2FN — Sin dependencias parciales</h2>' +
-              '<p>En una PK compuesta <code>(pedido_id, producto_id)</code>, ningún campo no clave debe depender solo de una parte de la clave. Por eso <code>nombre_producto</code> vive en <code>productos</code> y no en <code>lineas_pedido</code>.</p>' +
+              '<p><strong>2FN:</strong> cada dato debe depender de toda la clave. El nombre del producto depende de <code>producto_id</code>, así que guárdalo en <code>productos</code>, no en <code>lineas_pedido</code>.</p>' +
               '<h2>3FN — Sin dependencias transitivas</h2>' +
-              '<p>Ninguna columna no clave depende de otra columna no clave. Si guardas <code>ciudad_id</code> y <code>ciudad_nombre</code> juntos en <code>clientes</code>, rompes la 3FN.</p>' +
+              '<p><strong>3FN:</strong> un dato no debe depender de otro dato que no sea la clave. Guarda la ciudad en <code>ciudades</code> y enlaza el cliente con <code>ciudad_id</code>.</p>' +
               codeBlock(
                 'ciudades(id PK, nombre)\n' +
                 'clientes(id PK, nombre, ciudad_id FK)\n' +
@@ -1805,16 +1838,17 @@
             id: 'A3',
             title: 'A3. DDL SQL en MariaDB LTS (InnoDB y restricciones)',
             html:
-              '<p>En 2026 las ramas <strong>MariaDB LTS</strong> vigentes son <code>10.6</code>, <code>10.11</code>, <code>11.4</code>, <code>11.8</code> y <code>12.3</code>. Para integridad referencial usa siempre motor <code>InnoDB</code> y juego de caracteres <code>utf8mb4</code>.</p>' +
-              '<div class="table-wrap"><table><thead><tr><th>Restricción / Tipo</th><th>Función</th></tr></thead><tbody>' +
-              '<tr><td><code>DECIMAL(8,2)</code></td><td>Decimales exactos para precios (evitar <code>FLOAT</code> por redondeos binarios).</td></tr>' +
-              '<tr><td><code>NOT NULL</code></td><td>Impide ausencia de valor (no impide <code>0</code> ni negativos).</td></tr>' +
-              '<tr><td><code>UNIQUE</code></td><td>Impide valores duplicados en la columna (ej. <code>email</code>).</td></tr>' +
-              '<tr><td><code>DEFAULT</code></td><td>Asigna valor por defecto si no se especifica.</td></tr>' +
-              '<tr><td><code>CHECK (precio &gt;= 0)</code></td><td>Valida una condición lógica antes de insertar o actualizar.</td></tr>' +
-              '<tr><td><code>ON DELETE RESTRICT</code></td><td>Impide borrar la fila padre si tiene hijos asociados.</td></tr>' +
-              '<tr><td><code>ON DELETE SET NULL</code></td><td>Al borrar el padre, pone la FK hija a <code>NULL</code>.</td></tr>' +
-              '<tr><td><code>ON DELETE CASCADE</code></td><td>Al borrar el padre, borra también sus filas hijas.</td></tr>' +
+              '<p><strong>DDL</strong> son órdenes SQL para crear o cambiar tablas. Usa <code>InnoDB</code> para que funcionen las relaciones entre tablas y <code>utf8mb4</code> para guardar texto en distintos idiomas.</p>' +
+              '<h2>Reglas que protegen tus datos</h2>' +
+              '<div class="table-wrap"><table><thead><tr><th>Regla</th><th>Qué hace</th></tr></thead><tbody>' +
+              '<tr><td><code>DECIMAL(8,2)</code></td><td>Guarda precios con decimales exactos. No uses <code>FLOAT</code> para dinero.</td></tr>' +
+              '<tr><td><code>NOT NULL</code></td><td>Obliga a guardar un valor. El valor puede ser <code>0</code>.</td></tr>' +
+              '<tr><td><code>UNIQUE</code></td><td>No permite repetir el valor, por ejemplo, el correo.</td></tr>' +
+              '<tr><td><code>DEFAULT</code></td><td>Usa este valor si no se indica otro.</td></tr>' +
+              '<tr><td><code>CHECK (precio &gt;= 0)</code></td><td>Solo acepta precios iguales o mayores que cero.</td></tr>' +
+              '<tr><td><code>ON DELETE RESTRICT</code></td><td>No deja borrar una categoría que aún tiene productos.</td></tr>' +
+              '<tr><td><code>ON DELETE SET NULL</code></td><td>Borra el padre y deja vacía su referencia en la fila hija.</td></tr>' +
+              '<tr><td><code>ON DELETE CASCADE</code></td><td>Al borrar el padre, también borra sus filas hijas.</td></tr>' +
               '</tbody></table></div>' +
               codeBlock(
                 'CREATE TABLE categorias (\n' +
@@ -1837,14 +1871,14 @@
             id: 'A4',
             title: 'A4. Consultas SQL, orden de ejecución y carga CSV',
             html:
-              '<p>Orden mental real en el que el motor procesa una consulta:</p>' +
+              '<p>Una consulta SQL se procesa en este orden. Recordarlo ayuda a entender por qué algunas condiciones van en <code>WHERE</code> y otras en <code>HAVING</code>.</p>' +
               '<p><code>FROM / JOIN</code> &rarr; <code>WHERE</code> &rarr; <code>GROUP BY</code> &rarr; <code>HAVING</code> &rarr; <code>SELECT</code> &rarr; <code>ORDER BY</code> &rarr; <code>LIMIT</code></p>' +
               '<ul>' +
-              '<li><strong><code>INNER JOIN</code></strong> solo devuelve coincidencias; <strong><code>LEFT JOIN</code></strong> conserva todas las filas de la tabla izquierda y rellena la derecha con <code>NULL</code> si no hay pareja.</li>' +
-              '<li><strong><code>NULL</code></strong> se comprueba con <code>IS NULL</code> o <code>IS NOT NULL</code>, nunca con <code>= NULL</code>.</li>' +
-              '<li><strong><code>COUNT(*)</code></strong> cuenta filas (incluyendo las que tienen <code>NULL</code> en la derecha tras un <code>LEFT JOIN</code>); <strong><code>COUNT(p.id)</code></strong> ignora <code>NULL</code> y devuelve <code>0</code> si no hay productos.</li>' +
-              '<li><strong><code>WHERE</code></strong> filtra filas antes de agrupar; <strong><code>HAVING</code></strong> filtra grupos después de <code>GROUP BY</code>.</li>' +
-              '<li><strong><code>DELETE</code> o <code>UPDATE</code> sin <code>WHERE</code></strong> afecta a toda la tabla.</li>' +
+              '<li><strong><code>INNER JOIN</code>:</strong> muestra solo filas que coinciden en ambas tablas. <strong><code>LEFT JOIN</code>:</strong> también muestra todas las filas de la tabla izquierda.</li>' +
+              '<li>Para buscar un valor vacío usa <code>IS NULL</code>, no <code>= NULL</code>.</li>' +
+              '<li>Después de un <code>LEFT JOIN</code>, usa <code>COUNT(p.id)</code> para contar coincidencias. Si no hay ninguna, devuelve <code>0</code>.</li>' +
+              '<li><code>WHERE</code> filtra filas antes de agrupar. <code>HAVING</code> filtra los grupos.</li>' +
+              '<li>¡Cuidado! <code>UPDATE</code> o <code>DELETE</code> sin <code>WHERE</code> cambia o borra todas las filas.</li>' +
               '</ul>' +
               codeBlock(
                 "LOAD DATA INFILE '/tmp/productos.csv'\n" +
@@ -1861,7 +1895,7 @@
             id: 'A5',
             title: 'A5. HTML5 semántico, formularios, tablas y WCAG 2.2',
             html:
-              '<p>HTML es el esqueleto de una página: sus etiquetas explican qué es cada parte del contenido. Empieza con una estructura clara antes de pensar en los colores o las animaciones.</p>' +
+              '<p><strong>HTML organiza el contenido.</strong> Usa etiquetas que expliquen para qué sirve cada parte; después podrás darle estilo con CSS.</p>' +
               '<ul>' +
               '<li>Etiquetas de estructura: <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code> (contenido autónomo), <code>&lt;aside&gt;</code> (complementario) y <code>&lt;footer&gt;</code>.</li>' +
               '<li>Formularios: <code>&lt;label for="x"&gt;</code> apunta siempre al <code>id="x"</code> del campo; <code>name</code> es la clave enviada al servidor. Un <code>&lt;button&gt;</code> sin <code>type</code> dentro de un <code>&lt;form&gt;</code> actúa como <code>submit</code>.</li>' +
@@ -1881,7 +1915,7 @@
             id: 'A6',
             title: 'A6. CSS: especificidad, cascada, combinadores y Box Model',
             html:
-              '<p>CSS es el conjunto de reglas visuales de una página. Cuando dos reglas compiten, el navegador resuelve cuál gana mediante la cascada: origen, importancia, especificidad y, si hay empate, orden.</p>' +
+              '<p><strong>CSS cambia el aspecto de la página.</strong> Si dos reglas intentan cambiar lo mismo, el navegador elige una según su prioridad. Si tienen la misma prioridad, gana la que aparece después.</p>' +
               '<ul>' +
               '<li><strong>Combinadores:</strong> <code>nav a</code> selecciona cualquier descendiente; <code>nav &gt; a</code> selecciona únicamente hijos directos.</li>' +
               '<li><strong>Especificidad:</strong> entre reglas del mismo origen e importancia, los estilos inline suelen prevalecer sobre <code>#id</code>, luego vienen clases, atributos y pseudoclases, y por último los selectores de tipo. En empate gana la declaración posterior; <code>!important</code> altera esta comparación y conviene reservarlo para excepciones.</li>' +
@@ -1897,7 +1931,7 @@
             id: 'A7',
             title: 'A7. Diseño Responsive, srcset, WebP, Flexbox y Grid',
             html:
-              '<p>Un diseño responsive reorganiza el mismo contenido para que se pueda usar en móvil, tableta y escritorio. Empieza por la pantalla pequeña y añade espacio cuando realmente hace falta.</p>' +
+              '<p><strong>Responsive significa que la página se adapta a pantallas pequeñas y grandes.</strong> Diseña primero para móvil y amplía el diseño cuando haya espacio.</p>' +
               '<ul>' +
               '<li><strong>Media queries Mobile First:</strong> tanto <code>@media (min-width: 768px)</code> como <code>@media (max-width: 600px)</code> son <strong>inclusivas</strong> (el límite exacto cumple la condición).</li>' +
               '<li><strong>Imágenes fluidas:</strong> <code>max-width: 100%; height: auto;</code> evita desbordar sin forzar ampliar imágenes pequeñas. <code>object-fit: cover</code> llena recortando; <code>contain</code> muestra completa.</li>' +
@@ -1935,8 +1969,8 @@
             id: 'A8',
             title: 'A8. SVG, animaciones CSS y optimización de imágenes',
             html:
-              '<p><code>SVG</code> es vectorial basado en XML. El atributo <code>viewBox="min-x min-y width height"</code> define el sistema de coordenadas interno, no los píxeles de pantalla. Para accesibilidad incluye <code>&lt;title&gt;</code> dentro del <code>&lt;svg&gt;</code>.</p>' +
-              '<p>En animaciones CSS prioriza <code>transform</code> y <code>opacity</code> (evitan recalcular layout) y desactívalas cuando el usuario lo solicite con <code>@media (prefers-reduced-motion: reduce)</code>.</p>' +
+              '<p><strong>SVG dibuja formas que no pierden calidad al cambiar de tamaño.</strong> <code>viewBox</code> define el espacio de dibujo. Añade un <code>&lt;title&gt;</code> para explicar la imagen a quien usa lector de pantalla.</p>' +
+              '<p>Para animar, usa <code>transform</code> y <code>opacity</code>. Respeta a quien prefiere menos movimiento con <code>@media (prefers-reduced-motion: reduce)</code>.</p>' +
               codeBlock(
                 'magick foto.jpg -resize 800x foto-800.jpg\n' +
                 'magick foto.jpg -quality 82 foto.webp',
@@ -2912,6 +2946,55 @@
       return true;
     }
 
+    function renderInlineChapterChecks(html, chapterId) {
+      const questions = QUIZ_BANK.filter(question => (QUESTION_CHAPTERS[question.id] || []).includes(chapterId));
+      if (!questions.length) return html;
+
+      const blockEnds = [...html.matchAll(/<\/(?:p|ul|ol|table)>/gi)];
+      const insertions = questions.map((question, index) => {
+        const position = blockEnds.length
+          ? blockEnds[Math.min(blockEnds.length - 1, Math.floor(((index + 1) * blockEnds.length) / (questions.length + 1)))].index + blockEnds[Math.min(blockEnds.length - 1, Math.floor(((index + 1) * blockEnds.length) / (questions.length + 1)))][0].length
+          : html.length;
+        const letters = ['A', 'B', 'C', 'D'];
+        const markup =
+          '<section class="panel inline-checkpoint" data-inline-question="' + question.id + '" aria-labelledby="inline-q-title-' + question.id + '">' +
+            '<div class="kicker">Comprueba lo aprendido</div>' +
+            '<h3 id="inline-q-title-' + question.id + '">' + formatInlineCode(question.q) + '</h3>' +
+            '<div class="inline-check-options" role="group" aria-label="Opciones de respuesta">' +
+              question.opts.map((option, optionIndex) => '<button type="button" class="quiz-opt" data-inline-opt="' + optionIndex + '"><span class="quiz-key">' + letters[optionIndex] + '</span><span>' + formatInlineCode(option) + '</span></button>').join('') +
+            '</div>' +
+            '<div class="inline-check-feedback" aria-live="polite"></div>' +
+          '</section>';
+        return { position, markup };
+      });
+
+      return insertions.sort((a, b) => b.position - a.position).reduce((result, insertion) =>
+        result.slice(0, insertion.position) + insertion.markup + result.slice(insertion.position), html);
+    }
+
+    function bindInlineChapterChecks(container) {
+      container.querySelectorAll('[data-inline-question]').forEach(check => {
+        const question = QUIZ_BANK.find(item => item.id === Number(check.getAttribute('data-inline-question')));
+        if (!question) return;
+        check.querySelectorAll('[data-inline-opt]').forEach(button => button.addEventListener('click', () => {
+          if (check.dataset.answered === 'true') return;
+          check.dataset.answered = 'true';
+          const chosen = Number(button.getAttribute('data-inline-opt'));
+          const correct = chosen === question.ans;
+          if (correct) state.wrongIds = state.wrongIds.filter(id => id !== question.id);
+          else if (!state.wrongIds.includes(question.id)) state.wrongIds.push(question.id);
+          saveState();
+          check.querySelectorAll('[data-inline-opt]').forEach((option, index) => {
+            option.disabled = true;
+            if (index === question.ans) option.classList.add('correct');
+            else if (index === chosen) option.classList.add('wrong');
+          });
+          check.querySelector('.inline-check-feedback').innerHTML =
+            '<div class="callout ' + (correct ? 'ok' : 'err') + '"><div class="callout-title">' + (correct ? '¡Correcto!' : 'Repasemos esta idea') + '</div><p>' + formatInlineCode(question.exp) + '</p></div>';
+        }));
+      });
+    }
+
     function renderChapter(container, modId) {
       const mod = MODULES[modId];
       const cid = curChap[modId] || mod.chapters[0].id;
@@ -2933,7 +3016,7 @@
           '<div class="head-row">' +
             '<h2 style="margin-top:0;">' + escapeHtml(ch.title) + '</h2>' +
           '</div>' +
-          ch.html +
+          renderInlineChapterChecks(ch.html, ch.id) +
         '</article>' +
         '<div class="chapter-end-marker" data-chapter-end aria-hidden="true"></div>' +
         '<div class="pager">' +
@@ -2941,6 +3024,7 @@
           (next ? '<button type="button" class="btn btn-sm" data-pick-chap="' + next.id + '">' + escapeHtml(next.id) + ' &rarr;</button>' : '<span></span>') +
         '</div>';
 
+      bindInlineChapterChecks(container);
       const endMarker = container.querySelector('[data-chapter-end]');
       if (idx === mod.chapters.length - 1 && endMarker && 'IntersectionObserver' in window) {
         const observer = new IntersectionObserver(entries => {
