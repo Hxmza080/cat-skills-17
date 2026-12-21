@@ -542,6 +542,61 @@
       background: var(--bg);
     }
 
+    .topic-progress-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .topic-progress-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .topic-progress-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .topic-progress-head span {
+      color: var(--text-dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .topic-progress-track {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--bg);
+    }
+
+    .topic-progress-track .progress-fill {
+      border-radius: inherit;
+    }
+
+    .daily-challenge {
+      border-color: var(--accent);
+    }
+
+    .daily-challenge .section-heading {
+      margin-bottom: 8px;
+    }
+
+    .daily-challenge-copy {
+      margin: 0 0 16px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
     .metric-val span {
       color: var(--text-dim);
       font-size: 13px;
@@ -1616,7 +1671,8 @@
         pres: { s1: '', s2: '', s3: '', s4: '' },
         wrongIds: [],
         quizHistory: [],
-        reviewCards: {}
+        reviewCards: {},
+        dailyChallenge: null
       };
     }
 
@@ -1636,7 +1692,15 @@
           pres: p.pres && typeof p.pres === 'object' ? Object.assign(d.pres, p.pres) : d.pres,
           wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : [],
           quizHistory: Array.isArray(p.quizHistory) ? p.quizHistory : [],
-          reviewCards: p.reviewCards && typeof p.reviewCards === 'object' ? p.reviewCards : {}
+          reviewCards: p.reviewCards && typeof p.reviewCards === 'object' ? p.reviewCards : {},
+          dailyChallenge: p.dailyChallenge && typeof p.dailyChallenge === 'object'
+            ? {
+                date: typeof p.dailyChallenge.date === 'string' ? p.dailyChallenge.date : '',
+                questionIds: Array.isArray(p.dailyChallenge.questionIds) ? p.dailyChallenge.questionIds.slice(0, 5).map(Number).filter(Number.isFinite) : [],
+                completed: p.dailyChallenge.completed === true,
+                score: Number.isFinite(Number(p.dailyChallenge.score)) ? Number(p.dailyChallenge.score) : null
+              }
+            : null
         };
       } catch (_) {
         return defaultState();
@@ -2589,18 +2653,28 @@
     let curChap = { A: 'A1', BD: 'B1', C: 'C1', E: 'E1', F: 'F1' };
     let curEx = { A: 0, BD: 0, C: 0, E: 0 };
 
-    function countModProgress(id) {
+    function getModuleProgress(id) {
       if (id === 'F') {
-        const u = UBUNTU_TOOLS.filter((_, i) => state.ubuntu['u' + i]).length;
-        return u + '/' + UBUNTU_TOOLS.length;
+        const done = UBUNTU_TOOLS.filter((_, i) => state.ubuntu['u' + i]).length;
+        return { done, total: UBUNTU_TOOLS.length };
       }
-      const chDone = MODULES[id].chapters.filter(c => state.read[c.id]).length;
-      const exDone = EXERCISES[id].filter(e => state.exDone[e.id]).length;
-      return (chDone + exDone) + '/' + (MODULES[id].chapters.length + EXERCISES[id].length);
+      const exercises = EXERCISES[id] || [];
+      const chaptersDone = MODULES[id].chapters.filter(chapter => state.read[chapter.id]).length;
+      const exercisesDone = exercises.filter(exercise => state.exDone[exercise.id]).length;
+      return {
+        done: chaptersDone + exercisesDone,
+        total: MODULES[id].chapters.length + exercises.length
+      };
+    }
+
+    function countModProgress(id) {
+      const progress = getModuleProgress(id);
+      return progress.done + '/' + progress.total;
     }
 
     function renderSidebar() {
-      const lastQ = state.quizHistory.length ? state.quizHistory[0].score + '/' + state.quizHistory[0].total : '0/48';
+      const latestPractice = state.quizHistory.find(result => result.mode !== 'Reto diario' && result.mode !== 'Repaso');
+      const lastQ = latestPractice ? latestPractice.score + '/' + latestPractice.total : '0/48';
       const nav = document.getElementById('sidebar-nav');
       const items = [
         { group: 'General' },
@@ -2693,6 +2767,7 @@
       const pct = Math.round(((chRead + exDone) / total) * 100);
       const next = findNextPending();
       const moduleOrder = ['A', 'BD', 'C', 'E', 'F'];
+      const dailyChallenge = getDailyChallenge();
 
       el.innerHTML =
         '<section class="home-hero" aria-labelledby="home-title">' +
@@ -2723,6 +2798,21 @@
           '</div>' +
           '<p class="home-meta">El progreso se guarda en este navegador y no se envía a ningún servidor.</p>' +
         '</section>' +
+        '<section class="home-section" aria-labelledby="topics-progress-title">' +
+          '<div class="section-heading"><div><div class="kicker">Avance por tema</div><h2 id="topics-progress-title">Tu progreso en cada módulo</h2></div><p>Lecciones y ejercicios completados; en el módulo de entorno, herramientas marcadas.</p></div>' +
+          '<ul class="topic-progress-list">' +
+            moduleOrder.map(id => {
+              const progress = getModuleProgress(id);
+              const progressPct = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
+              return '<li class="topic-progress-item"><div class="topic-progress-head"><strong>' + escapeHtml(MODULES[id].short) + '</strong><span>' + progress.done + '/' + progress.total + ' · ' + progressPct + '%</span></div><div class="progress-track topic-progress-track" role="progressbar" aria-label="Progreso de ' + escapeHtml(MODULES[id].short) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + progressPct + '"><div class="progress-fill" style="width:' + progressPct + '%"></div></div></li>';
+            }).join('') +
+          '</ul>' +
+        '</section>' +
+        '<section class="home-section progress-section daily-challenge" aria-labelledby="daily-challenge-title">' +
+          '<div class="section-heading"><div><div class="kicker">Reto de hoy · ' + escapeHtml(dailyChallenge.date) + '</div><h2 id="daily-challenge-title">Cinco preguntas, un paso más</h2></div><span class="progress-percent">' + (dailyChallenge.completed ? dailyChallenge.score + '/5' : '5 preguntas') + '</span></div>' +
+          '<p class="daily-challenge-copy">Una selección breve de distintos módulos. Las preguntas de hoy se mantienen iguales durante el día.</p>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="daily-challenge-start" ' + (dailyChallenge.completed ? 'disabled' : '') + '>' + (dailyChallenge.completed ? 'Reto completado hoy' : 'Empezar reto diario') + '</button>' +
+        '</section>' +
         '<section class="next-step" aria-label="Repaso diario"><div><div class="kicker">Memoria a largo plazo</div><strong>Repasa ' + getDueQuestions().length + ' preguntas pendientes</strong><p style="margin:4px 0 0;font-size:14px;">Intenta recordarlas antes de ver la respuesta. Elige cómo te fue y volverán en el momento adecuado.</p></div><button type="button" class="btn btn-primary btn-sm" data-nav="review">Empezar repaso</button></section>' +
         (next && (chRead + exDone > 0)
           ? '<section class="next-step" aria-label="Continuar aprendiendo"><div><div class="kicker">Continúa donde lo dejaste</div><strong>' + escapeHtml(next.ex.id + ' · ' + next.ex.title) + '</strong></div><button type="button" class="btn btn-primary btn-sm" data-nav="' + next.mod + '" data-tab="ejercicios" data-exidx="' + next.idx + '">Continuar</button></section>'
@@ -2746,6 +2836,8 @@
         '<details class="home-note"><summary>Repasar conceptos importantes</summary><ul>' +
           CRITICAL_POINTS.map(p => '<li>' + escapeHtml(p) + '</li>').join('') +
         '</ul></details>';
+
+      document.getElementById('daily-challenge-start').addEventListener('click', startDailyChallenge);
     }
 
     /* =====================================================================
@@ -3217,6 +3309,56 @@
         .sort((a, b) => (state.reviewCards[a.id]?.dueAt || 0) - (state.reviewCards[b.id]?.dueAt || 0));
     }
 
+    function localDateKey() {
+      const now = new Date();
+      return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    }
+
+    function getDailyChallenge() {
+      const today = localDateKey();
+      const existing = state.dailyChallenge;
+      const validIds = existing && Array.isArray(existing.questionIds) && existing.questionIds.length === 5 &&
+        new Set(existing.questionIds).size === 5 && existing.questionIds.every(id => QUIZ_BANK.some(question => question.id === id));
+      if (existing && existing.date === today && validIds) return existing;
+
+      const selected = [];
+      ['A', 'B/D', 'C', 'E'].forEach(topic => {
+        const pool = QUIZ_BANK.filter(question => question.mod === topic && !selected.includes(question));
+        if (pool.length && selected.length < 5) selected.push(pool[Math.floor(Math.random() * pool.length)]);
+      });
+      const remaining = QUIZ_BANK.filter(question => !selected.includes(question));
+      while (selected.length < 5 && remaining.length) {
+        const index = Math.floor(Math.random() * remaining.length);
+        selected.push(remaining.splice(index, 1)[0]);
+      }
+      for (let i = selected.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [selected[i], selected[j]] = [selected[j], selected[i]];
+      }
+      state.dailyChallenge = {
+        date: today,
+        questionIds: selected.map(question => question.id),
+        completed: false,
+        score: null
+      };
+      saveState();
+      return state.dailyChallenge;
+    }
+
+    function startDailyChallenge() {
+      const challenge = getDailyChallenge();
+      if (challenge.completed) return;
+      qMode = 'daily';
+      qSession = {
+        pool: challenge.questionIds.map(id => QUIZ_BANK.find(question => question.id === id)).filter(Boolean),
+        idx: 0,
+        score: 0,
+        answered: false,
+        timeLeft: 45
+      };
+      renderQuizStep();
+    }
+
     function renderReviewHome(el) {
       const due = getDueQuestions();
       const learned = Object.keys(state.reviewCards).length;
@@ -3261,6 +3403,7 @@
     }
 
     function renderQuizHome(el) {
+      qMode = 'practice';
       el.innerHTML =
         '<div class="kicker">48 preguntas</div>' +
         '<h1>Simulacro (Test)</h1>' +
@@ -3321,14 +3464,33 @@
       const s = qSession;
       if (s.idx >= s.pool.length) {
         const note = ((s.score / s.pool.length) * 10).toFixed(1);
-        state.quizHistory.unshift({ score: s.score, total: s.pool.length, note, mode: qMode === 'exam' ? 'Simulacro' : 'Práctica', date: new Date().toLocaleDateString('es-ES') });
+        const isDailyChallenge = qMode === 'daily';
+        if (isDailyChallenge) {
+          state.dailyChallenge.completed = true;
+          state.dailyChallenge.score = s.score;
+        }
+        state.quizHistory.unshift({
+          score: s.score,
+          total: s.pool.length,
+          note,
+          mode: qMode === 'exam' ? 'Simulacro' : isDailyChallenge ? 'Reto diario' : qMode === 'review' ? 'Repaso' : 'Práctica',
+          date: new Date().toLocaleDateString('es-ES')
+        });
         saveState();
         r.innerHTML =
-          '<div class="kicker">' + (qMode === 'review' ? 'Repaso completado' : 'Resultado final') + '</div>' +
-          '<h1>' + s.score + ' / ' + s.pool.length + (qMode === 'review' ? ' recordadas' : ' (' + note + '/10)') + '</h1>' +
-          '<p class="lead">' + (qMode === 'review' ? 'Buen trabajo. Las preguntas volverán según el ritmo que marcaste.' : 'Revisa los conceptos que quieras reforzar antes de volver a intentarlo.') + '</p>' +
-          '<div class="controls-row"><button type="button" class="btn btn-primary" id="qz-back">' + (qMode === 'review' ? 'Volver al repaso' : 'Volver al simulacro') + '</button></div>';
-        document.getElementById('qz-back').addEventListener('click', () => qMode === 'review' ? renderReviewHome(r) : renderQuizHome(r));
+          '<div class="kicker">' + (qMode === 'review' ? 'Repaso completado' : isDailyChallenge ? 'Reto diario completado' : 'Resultado final') + '</div>' +
+          '<h1>' + s.score + ' / ' + s.pool.length + (qMode === 'review' ? ' recordadas' : isDailyChallenge ? ' correctas' : ' (' + note + '/10)') + '</h1>' +
+          '<p class="lead">' + (qMode === 'review'
+            ? 'Buen trabajo. Las preguntas volverán según el ritmo que marcaste.'
+            : isDailyChallenge
+              ? 'Has terminado el reto de hoy. Vuelve mañana para una nueva selección de preguntas.'
+              : 'Revisa los conceptos que quieras reforzar antes de volver a intentarlo.') + '</p>' +
+          '<div class="controls-row"><button type="button" class="btn btn-primary" id="qz-back">' + (qMode === 'review' ? 'Volver al repaso' : isDailyChallenge ? 'Volver al inicio' : 'Volver al simulacro') + '</button></div>';
+        document.getElementById('qz-back').addEventListener('click', () => {
+          if (qMode === 'review') renderReviewHome(r);
+          else if (isDailyChallenge) renderMain();
+          else renderQuizHome(r);
+        });
         return;
       }
 
@@ -3354,7 +3516,11 @@
         '</div>';
 
       r.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => pickQuiz(Number(b.getAttribute('data-opt')))));
-      document.getElementById('qz-exit').addEventListener('click', () => { clearQuizTimer(); renderQuizHome(r); });
+      document.getElementById('qz-exit').addEventListener('click', () => {
+        clearQuizTimer();
+        if (qMode === 'daily') renderMain();
+        else renderQuizHome(r);
+      });
       document.getElementById('qz-next').addEventListener('click', () => { s.idx++; renderQuizStep(); });
 
       if (qMode === 'exam') {
