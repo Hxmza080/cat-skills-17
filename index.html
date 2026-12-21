@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Skill 17 — Apuntes y Ejercicios (CatSkills 2027)</title>
+  <meta name="description" content="Ruta práctica, actual y sin conexión para aprender desarrollo web desde cero: HTML, CSS, JavaScript, bases de datos y APIs." />
+  <meta name="theme-color" content="#0b1113" />
+  <title>Ruta Web — Aprende desarrollo web desde cero | CatSkills 2027</title>
   <style>
     :root,
     html[data-theme="dark"] {
@@ -60,8 +62,8 @@
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      font-size: 15px;
-      line-height: 1.65;
+      font-size: 16px;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -399,10 +401,111 @@
     }
 
     .lead {
-      font-size: 15px;
+      font-size: 16px;
       color: var(--text-muted);
       margin-bottom: 18px;
       max-width: 72ch;
+    }
+
+    .home-hero {
+      margin-bottom: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .home-hero h1 {
+      max-width: 17ch;
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      text-wrap: balance;
+    }
+
+    .home-lead {
+      max-width: 62ch;
+      font-size: 17px;
+      line-height: 1.65;
+    }
+
+    .home-meta {
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+
+    .home-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .learning-path-grid,
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0 24px;
+    }
+
+    .path-card,
+    .glossary-term {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 16px;
+    }
+
+    .path-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .path-card h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .path-card p,
+    .glossary-term dd {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .path-step {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .path-card .btn {
+      margin-top: auto;
+    }
+
+    .glossary-term dt {
+      margin-bottom: 6px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .glossary-term dd {
+      color: var(--text-muted);
+    }
+
+    .home-note {
+      margin: 18px 0 24px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.6;
     }
 
     .head-row {
@@ -1133,7 +1236,9 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .grid-2,
-      .cards-grid {
+      .cards-grid,
+      .learning-path-grid,
+      .glossary-grid {
         grid-template-columns: 1fr;
       }
       .kbd {
@@ -1222,8 +1327,8 @@
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-head">
         <button type="button" class="brand-btn" data-nav="home">
-          <span class="brand-title">Skill 17</span>
-          <span class="brand-sub">Apuntes y Ejercicios · 2027</span>
+          <span class="brand-title">Ruta Web</span>
+          <span class="brand-sub">Aprende desde cero · CatSkills 2027</span>
         </button>
         <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Cerrar menú">Cerrar</button>
       </div>
@@ -1524,6 +1629,7 @@
             id: 'A5',
             title: 'A5. HTML5 semántico, formularios, tablas y WCAG 2.2',
             html:
+              '<p>HTML es el esqueleto de una página: sus etiquetas explican qué es cada parte del contenido. Empieza con una estructura clara antes de pensar en los colores o las animaciones.</p>' +
               '<ul>' +
               '<li>Etiquetas de estructura: <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code> (contenido autónomo), <code>&lt;aside&gt;</code> (complementario) y <code>&lt;footer&gt;</code>.</li>' +
               '<li>Formularios: <code>&lt;label for="x"&gt;</code> apunta siempre al <code>id="x"</code> del campo; <code>name</code> es la clave enviada al servidor. Un <code>&lt;button&gt;</code> sin <code>type</code> dentro de un <code>&lt;form&gt;</code> actúa como <code>submit</code>.</li>' +
@@ -1543,6 +1649,7 @@
             id: 'A6',
             title: 'A6. CSS: especificidad, cascada, combinadores y Box Model',
             html:
+              '<p>CSS es el conjunto de reglas visuales de una página. Cuando dos reglas compiten, el navegador resuelve cuál gana mediante la cascada: origen, importancia, especificidad y, si hay empate, orden.</p>' +
               '<ul>' +
               '<li><strong>Combinadores:</strong> <code>nav a</code> selecciona cualquier descendiente; <code>nav &gt; a</code> selecciona únicamente hijos directos.</li>' +
               '<li><strong>Especificidad:</strong> estilo inline &gt; <code>#id</code> &gt; <code>.clase</code> / <code>[atributo]</code> / <code>:pseudoclase</code> &gt; etiqueta. En empate gana la declaración posterior.</li>' +
@@ -1558,6 +1665,7 @@
             id: 'A7',
             title: 'A7. Diseño Responsive, srcset, WebP, Flexbox y Grid',
             html:
+              '<p>Un diseño responsive reorganiza el mismo contenido para que se pueda usar en móvil, tableta y escritorio. Empieza por la pantalla pequeña y añade espacio cuando realmente hace falta.</p>' +
               '<ul>' +
               '<li><strong>Media queries Mobile First:</strong> tanto <code>@media (min-width: 768px)</code> como <code>@media (max-width: 600px)</code> son <strong>inclusivas</strong> (el límite exacto cumple la condición).</li>' +
               '<li><strong>Imágenes fluidas:</strong> <code>max-width: 100%; height: auto;</code> evita desbordar sin forzar ampliar imágenes pequeñas. <code>object-fit: cover</code> llena recortando; <code>contain</code> muestra completa.</li>' +
@@ -1574,7 +1682,22 @@
                 '</picture>',
                 'HTML'
               ) +
-              srcLine('MDN Web Docs — Responsive images', 'https://developer.mozilla.org/es/docs/Learn/HTML/Multimedia_and_embedding/Responsive_images', 'dic 2026')
+              '<h2>CSS actual: medidas fluidas y container queries</h2>' +
+              '<p><code>clamp()</code> permite que un valor crezca entre un mínimo y un máximo. Las container queries permiten adaptar un componente al espacio de su contenedor, no solo al ancho de toda la ventana.</p>' +
+              codeBlock(
+                '.tarjeta {\n' +
+                '  container-type: inline-size;\n' +
+                '}\n\n' +
+                '.titulo {\n' +
+                '  font-size: clamp(1.25rem, 4cqi, 2rem);\n' +
+                '}\n\n' +
+                '@container (width > 32rem) {\n' +
+                '  .contenido { display: grid; grid-template-columns: 1fr 1fr; }\n' +
+                '}',
+                'CSS'
+              ) +
+              '<p>Usa <code>@media</code> para responder al tamaño de la ventana y <code>@container</code> cuando el componente pueda aparecer dentro de espacios distintos.</p>' +
+              srcLine('MDN Web Docs — Responsive images & container queries', 'https://developer.mozilla.org/es/docs/Web/CSS/CSS_containment/Container_queries', 'dic 2026')
           },
           {
             id: 'A8',
@@ -1583,8 +1706,8 @@
               '<p><code>SVG</code> es vectorial basado en XML. El atributo <code>viewBox="min-x min-y width height"</code> define el sistema de coordenadas interno, no los píxeles de pantalla. Para accesibilidad incluye <code>&lt;title&gt;</code> dentro del <code>&lt;svg&gt;</code>.</p>' +
               '<p>En animaciones CSS prioriza <code>transform</code> y <code>opacity</code> (evitan recalcular layout) y desactívalas cuando el usuario lo solicite con <code>@media (prefers-reduced-motion: reduce)</code>.</p>' +
               codeBlock(
-                'convert foto.jpg -resize 800x foto-800.jpg\n' +
-                'convert foto.jpg -quality 82 foto.webp',
+                'magick foto.jpg -resize 800x foto-800.jpg\n' +
+                'magick foto.jpg -quality 82 foto.webp',
                 'BASH (IMAGEMAGICK)'
               ) +
               srcLine('MDN Web Docs — SVG & prefers-reduced-motion', 'https://developer.mozilla.org/es/docs/Web/SVG', 'dic 2026')
@@ -1651,6 +1774,15 @@
             id: 'C1',
             title: 'C1. HTTP, cabeceras, métodos REST y códigos de estado',
             html:
+              '<p>Cuando abres una web, el navegador (cliente) pide un recurso y un servidor responde. HTTP es el conjunto de reglas de esa conversación; una API ofrece direcciones y operaciones para intercambiar datos.</p>' +
+              codeBlock(
+                'GET /api/productos HTTP/1.1\n' +
+                'Accept: application/json\n\n' +
+                'HTTP/1.1 200 OK\n' +
+                'Content-Type: application/json\n\n' +
+                '{"productos": []}',
+                'PETICIÓN Y RESPUESTA HTTP'
+              ) +
               '<div class="table-wrap"><table><thead><tr><th>Código</th><th>Uso en API REST</th></tr></thead><tbody>' +
               '<tr><td><code>200</code></td><td>OK (lectura o actualización correcta con cuerpo)</td></tr>' +
               '<tr><td><code>201</code></td><td>Created (nuevo recurso creado por POST)</td></tr>' +
@@ -1765,6 +1897,14 @@
             id: 'E1',
             title: 'E1. Fundamentos JS ES6+: const, === y arrow functions',
             html:
+              '<p>JavaScript añade comportamiento a la página. Una variable guarda un valor con nombre; una expresión combina valores para producir otro resultado. Ejecuta este ejemplo y cambia los números para ver cómo se actualiza el total.</p>' +
+              codeBlock(
+                'const precio = 12;\n' +
+                'const cantidad = 3;\n' +
+                'const total = precio * cantidad;\n' +
+                'console.log(total);',
+                'JS'
+              ) +
               '<ul>' +
               '<li><code>const</code> impide reasignar la referencia, pero <strong>no congela</strong> arrays u objetos (<code>arr.push()</code> sigue siendo válido).</li>' +
               '<li>Usa siempre igualdad estricta <code>===</code> para evitar coerciones (<code>5 == "5"</code> es <code>true</code>).</li>' +
@@ -2380,34 +2520,63 @@
       const next = findNextPending();
 
       el.innerHTML =
-        '<div class="kicker">CatSkills 2027 · Desarrollo Web</div>' +
-        '<h1>Skill 17 — Apuntes y Ejercicios</h1>' +
-        '<p class="lead">Plataforma editorial minimalista y offline para estudiar los módulos A–F con fuentes actualizadas a diciembre de 2026 y 21 ejercicios interactivos reales.</p>' +
-        '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
-        '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-dim);margin-top:6px;"><span>Progreso global (capítulos + ejercicios)</span><span class="mono">' + pct + '%</span></div>' +
-        '<div class="metrics-grid">' +
-          '<div class="metric-card"><div class="metric-label">Capítulos leídos</div><div class="metric-val">' + chRead + '/' + ALL_CHAPTERS.length + '</div></div>' +
-          '<div class="metric-card"><div class="metric-label">Ejercicios hechos</div><div class="metric-val">' + exDone + '/' + ALL_EXERCISES.length + '</div></div>' +
-          '<div class="metric-card"><div class="metric-label">Banco de test</div><div class="metric-val">48</div></div>' +
-          '<div class="metric-card"><div class="metric-label">Chuleta</div><div class="metric-val">16</div></div>' +
-        '</div>' +
-        (next
+        '<section class="home-hero" aria-labelledby="home-title">' +
+          '<div class="kicker">CatSkills 2027 · Ruta práctica de aprendizaje</div>' +
+          '<h1 id="home-title">Aprende desarrollo web desde cero</h1>' +
+          '<p class="lead home-lead">Entiende cómo se construyen las páginas web, practica con ejemplos pequeños y avanza desde HTML y CSS hasta JavaScript, APIs y bases de datos. No necesitas experiencia previa.</p>' +
+          '<p class="home-meta">La guía funciona sin conexión y no necesita instalar frameworks. Los enlaces a documentación oficial sí requieren Internet.</p>' +
+          '<div class="home-actions">' +
+            '<button type="button" class="btn btn-primary" data-nav="A" data-chap="A5">Empezar por HTML</button>' +
+            '<button type="button" class="btn" data-nav="E" data-chap="E1">Ver fundamentos de JavaScript</button>' +
+          '</div>' +
+        '</section>' +
+        '<section aria-labelledby="progress-title">' +
+          '<h2 id="progress-title">Tu progreso</h2>' +
+          '<div class="progress-track" role="progressbar" aria-label="Progreso de capítulos y ejercicios" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+          '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-dim);margin-top:6px;"><span>Capítulos y ejercicios completados</span><span class="mono">' + pct + '%</span></div>' +
+          '<div class="metrics-grid">' +
+            '<div class="metric-card"><div class="metric-label">Capítulos leídos</div><div class="metric-val">' + chRead + '/' + ALL_CHAPTERS.length + '</div></div>' +
+            '<div class="metric-card"><div class="metric-label">Ejercicios completados</div><div class="metric-val">' + exDone + '/' + ALL_EXERCISES.length + '</div></div>' +
+          '</div>' +
+          '<p class="home-meta">El avance se guarda solo en este navegador; no se envía a ningún servidor.</p>' +
+        '</section>' +
+        (next && (chRead + exDone > 0)
           ? '<div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">' +
-              '<div><div style="font-size:11.5px;color:var(--text-dim);">Siguiente ejercicio pendiente</div><div style="font-weight:600;">' + escapeHtml(next.ex.id + ' · ' + next.ex.title) + '</div></div>' +
+              '<div><div style="font-size:13px;color:var(--text-dim);">Siguiente ejercicio pendiente</div><div style="font-weight:600;">' + escapeHtml(next.ex.id + ' · ' + next.ex.title) + '</div></div>' +
               '<button type="button" class="btn btn-primary btn-sm" data-nav="' + next.mod + '" data-tab="ejercicios" data-exidx="' + next.idx + '">Abrir ejercicio</button>' +
             '</div>'
           : '') +
-        '<h2>Mapa de módulos</h2>' +
-        '<div class="table-wrap"><table><thead><tr><th>Módulo</th><th>Qué evalúa</th><th>Tiempo</th><th>Avance</th></tr></thead><tbody>' +
+        '<section aria-labelledby="path-title">' +
+          '<h2 id="path-title">Sigue esta ruta recomendada</h2>' +
+          '<p class="lead">Cada paso prepara el siguiente. Lee la idea, prueba el ejemplo y cambia algo pequeño para comprobar qué ocurre.</p>' +
+          '<div class="learning-path-grid">' +
+            '<article class="path-card"><span class="path-step">Paso 1 · Estructura</span><h3>HTML con significado</h3><p>Aprende a organizar títulos, secciones, enlaces y formularios para que una página tenga una estructura clara y accesible.</p><button type="button" class="btn btn-sm" data-nav="A" data-chap="A5">Abrir HTML</button></article>' +
+            '<article class="path-card"><span class="path-step">Paso 2 · Presentación</span><h3>CSS y diseño adaptable</h3><p>Controla el espacio, el tamaño y la distribución; luego adapta la interfaz a pantallas pequeñas y grandes.</p><button type="button" class="btn btn-sm" data-nav="A" data-chap="A6">Abrir CSS</button></article>' +
+            '<article class="path-card"><span class="path-step">Paso 3 · Interacción</span><h3>JavaScript en el navegador</h3><p>Usa variables, funciones, eventos y datos para que los controles respondan a las acciones de quien visita la web.</p><button type="button" class="btn btn-sm" data-nav="E" data-chap="E1">Abrir JavaScript</button></article>' +
+            '<article class="path-card"><span class="path-step">Paso 4 · Comunicación</span><h3>HTTP y APIs</h3><p>Descubre cómo el navegador solicita datos a un servidor y cómo una API responde con estados y JSON.</p><button type="button" class="btn btn-sm" data-nav="C" data-chap="C1">Abrir HTTP y APIs</button></article>' +
+          '</div>' +
+        '</section>' +
+        '<section aria-labelledby="glossary-title">' +
+          '<h2 id="glossary-title">Cinco palabras para empezar</h2>' +
+          '<dl class="glossary-grid">' +
+            '<div class="glossary-term"><dt>HTML</dt><dd>El lenguaje que define la estructura y el significado del contenido.</dd></div>' +
+            '<div class="glossary-term"><dt>CSS</dt><dd>Las reglas que controlan la presentación y la adaptación a distintos tamaños de pantalla.</dd></div>' +
+            '<div class="glossary-term"><dt>JavaScript</dt><dd>El lenguaje que añade comportamiento e interacción en el navegador.</dd></div>' +
+            '<div class="glossary-term"><dt>Servidor y API</dt><dd>El servidor procesa una petición; la API describe cómo pedirle o enviarle datos.</dd></div>' +
+            '<div class="glossary-term"><dt>Base de datos</dt><dd>Un sistema que guarda información de forma organizada para consultarla después.</dd></div>' +
+          '</dl>' +
+        '</section>' +
+        '<aside class="home-note"><strong>Consejo para aprender:</strong> no memorices todo de una vez. Haz una lección corta, escribe el ejemplo con tus propias manos y cambia un detalle. En proyectos reales, los frameworks se aprenden después de entender estos fundamentos.</aside>' +
+        '<h2>Mapa completo de módulos</h2>' +
+        '<div class="table-wrap"><table><thead><tr><th>Módulo</th><th>Qué aprenderás</th><th>Tiempo</th><th>Avance</th></tr></thead><tbody>' +
           ['A', 'BD', 'C', 'E', 'F'].map(k => {
             const m = MODULES[k];
             return '<tr class="clickable-row" data-nav="' + k + '"><td><strong>' + escapeHtml(m.title) + '</strong></td><td>' + escapeHtml(m.summary) + '</td><td class="mono">' + escapeHtml(m.hours) + '</td><td class="mono">' + escapeHtml(countModProgress(k)) + '</td></tr>';
           }).join('') +
         '</tbody></table></div>' +
-        '<h2>Puntos críticos a vigilar</h2>' +
-        '<div class="reinforce-list">' +
-          CRITICAL_POINTS.map((p, i) => '<div class="reinforce-item"><span><strong class="mono">' + (i + 1) + '.</strong> ' + escapeHtml(p) + '</span></div>').join('') +
-        '</div>';
+        '<details class="home-note"><summary>Retos de repaso para cuando ya tengas las bases</summary><ul>' +
+          CRITICAL_POINTS.map(p => '<li>' + escapeHtml(p) + '</li>').join('') +
+        '</ul></details>';
     }
 
     /* =====================================================================
