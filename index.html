@@ -2553,6 +2553,12 @@
       ...MODULES.F.chapters
     ];
     const ALL_EXERCISES = [...EXERCISES.A, ...EXERCISES.BD, ...EXERCISES.C, ...EXERCISES.E];
+    const EXERCISE_CHAPTERS = {
+      A1: ['A3'], A2: ['A4'], A3: ['A4'], A4: ['A5'], A5: ['A6', 'A7'], A6: ['A8'],
+      ST1: ['B2'], ST2: ['B2'], ST3: ['B3'], ST4: ['B3'], ST5: ['B3'],
+      C1: ['C3'], C2: ['C2', 'C4'], C3: ['C4'], C4: ['C1'], C5: ['C6'],
+      E1: ['E4'], E2: ['E3', 'E7'], E3: ['E7'], E4: ['E6'], E5: ['E5']
+    };
 
     /* =====================================================================
        48 PREGUNTAS DEL SIMULACRO (con código estilizado)
@@ -2607,6 +2613,43 @@
       { id: 47, mod: 'E', q: 'Para mostrar texto no fiable evitando XSS, ¿qué propiedad usas?', opts: ['innerHTML', 'textContent', 'outerHTML', 'eval'], ans: 1, exp: 'textContent inserta texto plano sin ejecutar HTML.' },
       { id: 48, mod: 'E', q: '¿Qué función JS repite una tarea cada X milisegundos?', opts: ['setTimeout', 'setInterval', 'clearInterval', 'Promise.resolve'], ans: 1, exp: 'setInterval repite; setTimeout ejecuta una sola vez.' }
     ];
+
+    const QUESTION_CHAPTERS = {
+      1: ['A1'], 2: ['A1'], 3: ['A3'], 4: ['A4'], 5: ['A4'], 6: ['A4'], 7: ['A4'], 8: ['A4'], 9: ['A3'],
+      10: ['A5'], 11: ['A5'], 12: ['A5'], 13: ['A5'],
+      14: ['A6'], 15: ['A6'], 16: ['A6'], 17: ['A6'],
+      18: ['A7'], 19: ['A7'], 20: ['A7'], 21: ['A7'], 22: ['A7'], 23: ['A7'], 24: ['A7'], 25: ['A7'], 26: ['A8', 'B2'],
+      27: ['C2'], 28: ['C4'], 29: ['C3'], 30: ['C1'], 31: ['C1'], 32: ['C1', 'C4'], 33: ['C4'], 34: ['C1', 'C4'], 35: ['C2'], 36: ['C4'], 37: ['C6'],
+      38: ['E1'], 39: ['E1'], 40: ['E2'], 41: ['E2'], 42: ['E3'], 43: ['E1'], 44: ['E4'], 45: ['E4'], 46: ['E4'], 47: ['E7'], 48: ['E5']
+    };
+
+    function isQuizQuestionUnlocked(question) {
+      return (QUESTION_CHAPTERS[question.id] || []).some(chapterId => state.read[chapterId]);
+    }
+
+    function getAvailableQuizQuestions(filter = 'ALL') {
+      return QUIZ_BANK.filter(question => {
+        if (!isQuizQuestionUnlocked(question)) return false;
+        if (filter === 'WRONG') return state.wrongIds.includes(question.id);
+        return filter === 'ALL' || question.mod === filter;
+      });
+    }
+
+    function syncExerciseReadProgress() {
+      let changed = false;
+      ALL_EXERCISES.forEach(exercise => {
+        if (!state.exDone[exercise.id]) return;
+        (EXERCISE_CHAPTERS[exercise.id] || []).forEach(chapterId => {
+          if (!state.read[chapterId]) {
+            state.read[chapterId] = true;
+            changed = true;
+          }
+        });
+      });
+      if (changed) saveState();
+    }
+
+    syncExerciseReadProgress();
 
     /* =====================================================================
        16 TARJETAS DE CHULETA RÁPIDA
@@ -2796,7 +2839,7 @@
             '<div class="metric-card"><div class="metric-label">Lecciones leídas</div><div class="metric-val">' + chRead + ' <span>/ ' + ALL_CHAPTERS.length + '</span></div></div>' +
             '<div class="metric-card"><div class="metric-label">Ejercicios terminados</div><div class="metric-val">' + exDone + ' <span>/ ' + ALL_EXERCISES.length + '</span></div></div>' +
           '</div>' +
-          '<p class="home-meta">El progreso se guarda en este navegador y no se envía a ningún servidor.</p>' +
+          '<p class="home-meta">Una lección se guarda como leída al avanzar al siguiente capítulo; completar ejercicios relacionados también cuenta. El progreso queda guardado en este navegador y no se envía a ningún servidor.</p>' +
         '</section>' +
         '<section class="home-section" aria-labelledby="topics-progress-title">' +
           '<div class="section-heading"><div><div class="kicker">Avance por tema</div><h2 id="topics-progress-title">Tu progreso en cada módulo</h2></div><p>Lecciones y ejercicios completados; en el módulo de entorno, herramientas marcadas.</p></div>' +
@@ -2809,9 +2852,9 @@
           '</ul>' +
         '</section>' +
         '<section class="home-section progress-section daily-challenge" aria-labelledby="daily-challenge-title">' +
-          '<div class="section-heading"><div><div class="kicker">Reto de hoy · ' + escapeHtml(dailyChallenge.date) + '</div><h2 id="daily-challenge-title">Cinco preguntas, un paso más</h2></div><span class="progress-percent">' + (dailyChallenge.completed ? dailyChallenge.score + '/5' : '5 preguntas') + '</span></div>' +
-          '<p class="daily-challenge-copy">Una selección breve de distintos módulos. Las preguntas de hoy se mantienen iguales durante el día.</p>' +
-          '<button type="button" class="btn btn-primary btn-sm" id="daily-challenge-start" ' + (dailyChallenge.completed ? 'disabled' : '') + '>' + (dailyChallenge.completed ? 'Reto completado hoy' : 'Empezar reto diario') + '</button>' +
+          '<div class="section-heading"><div><div class="kicker">Reto de hoy · ' + escapeHtml(dailyChallenge.date) + '</div><h2 id="daily-challenge-title">Reto adaptado a tu avance</h2></div><span class="progress-percent">' + (dailyChallenge.completed ? dailyChallenge.score + '/' + dailyChallenge.questionIds.length : dailyChallenge.questionIds.length + ' preguntas') + '</span></div>' +
+          '<p class="daily-challenge-copy">Solo incluye preguntas de temas que ya has leído o practicado. Al avanzar, se desbloquearán más.</p>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="daily-challenge-start" ' + (dailyChallenge.completed || !dailyChallenge.questionIds.length ? 'disabled' : '') + '>' + (dailyChallenge.completed ? 'Reto completado hoy' : dailyChallenge.questionIds.length ? 'Empezar reto diario' : 'Lee un capítulo para desbloquear preguntas') + '</button>' +
         '</section>' +
         '<section class="next-step" aria-label="Repaso diario"><div><div class="kicker">Memoria a largo plazo</div><strong>Repasa ' + getDueQuestions().length + ' preguntas pendientes</strong><p style="margin:4px 0 0;font-size:14px;">Intenta recordarlas antes de ver la respuesta. Elige cómo te fue y volverán en el momento adecuado.</p></div><button type="button" class="btn btn-primary btn-sm" data-nav="review">Empezar repaso</button></section>' +
         (next && (chRead + exDone > 0)
@@ -2862,6 +2905,13 @@
       else if (tab === 'http') renderHttpTester(body);
     }
 
+    function markChapterRead(chapterId) {
+      if (state.read[chapterId]) return false;
+      state.read[chapterId] = true;
+      saveState();
+      return true;
+    }
+
     function renderChapter(container, modId) {
       const mod = MODULES[modId];
       const cid = curChap[modId] || mod.chapters[0].id;
@@ -2869,7 +2919,6 @@
       const ch = mod.chapters[idx];
       const prev = idx > 0 ? mod.chapters[idx - 1] : null;
       const next = idx < mod.chapters.length - 1 ? mod.chapters[idx + 1] : null;
-      const isRead = !!state.read[ch.id];
 
       container.innerHTML =
         '<div class="selector-strip">' +
@@ -2883,28 +2932,37 @@
         '<article class="prose">' +
           '<div class="head-row">' +
             '<h2 style="margin-top:0;">' + escapeHtml(ch.title) + '</h2>' +
-            '<button type="button" class="btn btn-sm ' + (isRead ? 'btn-ok' : '') + '" id="mark-read-btn">' + (isRead ? 'Capítulo leído' : 'Marcar capítulo leído') + '</button>' +
           '</div>' +
           ch.html +
         '</article>' +
+        '<div class="chapter-end-marker" data-chapter-end aria-hidden="true"></div>' +
         '<div class="pager">' +
           (prev ? '<button type="button" class="btn btn-sm" data-pick-chap="' + prev.id + '">&larr; ' + escapeHtml(prev.id) + '</button>' : '<span></span>') +
           (next ? '<button type="button" class="btn btn-sm" data-pick-chap="' + next.id + '">' + escapeHtml(next.id) + ' &rarr;</button>' : '<span></span>') +
         '</div>';
 
-      document.getElementById('mark-read-btn').addEventListener('click', () => {
-        state.read[ch.id] = !state.read[ch.id];
-        saveState();
-        renderChapter(container, modId);
-      });
+      const endMarker = container.querySelector('[data-chapter-end]');
+      if (idx === mod.chapters.length - 1 && endMarker && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            observer.disconnect();
+            if (markChapterRead(ch.id)) renderChapter(container, modId);
+          }
+        }, { threshold: 0.1 });
+        observer.observe(endMarker);
+      }
 
       container.querySelectorAll('[data-pick-chap]').forEach(b => {
         b.addEventListener('click', () => {
-          curChap[modId] = b.getAttribute('data-pick-chap');
+          const targetId = b.getAttribute('data-pick-chap');
+          const targetIndex = mod.chapters.findIndex(chapter => chapter.id === targetId);
+          if (targetIndex > idx) markChapterRead(ch.id);
+          curChap[modId] = targetId;
           renderChapter(container, modId);
           window.scrollTo({ top: 0, behavior: 'auto' });
         });
       });
+
     }
 
     function renderExerciseWorkspace(container, modId) {
@@ -3110,8 +3168,12 @@
         }
       }
 
-      if (allOk) state.exDone[ex.id] = true;
-      else delete state.exDone[ex.id];
+      if (allOk) {
+        state.exDone[ex.id] = true;
+        (EXERCISE_CHAPTERS[ex.id] || []).forEach(chapterId => { state.read[chapterId] = true; });
+      } else {
+        delete state.exDone[ex.id];
+      }
       saveState();
 
       const st = document.getElementById('ex-status');
@@ -3305,7 +3367,7 @@
 
     function getDueQuestions() {
       const now = Date.now();
-      return QUIZ_BANK.filter(q => !state.reviewCards[q.id] || Number(state.reviewCards[q.id].dueAt || 0) <= now)
+      return getAvailableQuizQuestions().filter(q => !state.reviewCards[q.id] || Number(state.reviewCards[q.id].dueAt || 0) <= now)
         .sort((a, b) => (state.reviewCards[a.id]?.dueAt || 0) - (state.reviewCards[b.id]?.dueAt || 0));
     }
 
@@ -3317,24 +3379,19 @@
     function getDailyChallenge() {
       const today = localDateKey();
       const existing = state.dailyChallenge;
-      const validIds = existing && Array.isArray(existing.questionIds) && existing.questionIds.length === 5 &&
-        new Set(existing.questionIds).size === 5 && existing.questionIds.every(id => QUIZ_BANK.some(question => question.id === id));
+      const available = getAvailableQuizQuestions();
+      const availableIds = new Set(available.map(question => question.id));
+      const expectedCount = Math.min(5, available.length);
+      const validIds = existing && Array.isArray(existing.questionIds) && existing.questionIds.length === expectedCount &&
+        new Set(existing.questionIds).size === existing.questionIds.length && existing.questionIds.every(id => availableIds.has(id));
       if (existing && existing.date === today && validIds) return existing;
 
-      const selected = [];
-      ['A', 'B/D', 'C', 'E'].forEach(topic => {
-        const pool = QUIZ_BANK.filter(question => question.mod === topic && !selected.includes(question));
-        if (pool.length && selected.length < 5) selected.push(pool[Math.floor(Math.random() * pool.length)]);
-      });
-      const remaining = QUIZ_BANK.filter(question => !selected.includes(question));
-      while (selected.length < 5 && remaining.length) {
-        const index = Math.floor(Math.random() * remaining.length);
-        selected.push(remaining.splice(index, 1)[0]);
-      }
+      const selected = available.slice();
       for (let i = selected.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [selected[i], selected[j]] = [selected[j], selected[i]];
       }
+      selected.length = Math.min(5, selected.length);
       state.dailyChallenge = {
         date: today,
         questionIds: selected.map(question => question.id),
@@ -3347,7 +3404,7 @@
 
     function startDailyChallenge() {
       const challenge = getDailyChallenge();
-      if (challenge.completed) return;
+      if (challenge.completed || !challenge.questionIds.length) return;
       qMode = 'daily';
       qSession = {
         pool: challenge.questionIds.map(id => QUIZ_BANK.find(question => question.id === id)).filter(Boolean),
@@ -3404,24 +3461,29 @@
 
     function renderQuizHome(el) {
       qMode = 'practice';
+      qFilter = 'ALL';
+      const availableCount = getAvailableQuizQuestions().length;
+      const availabilityMessage = availableCount
+        ? '<div class="callout info"><p>Hay ' + availableCount + ' preguntas de temas que ya has leído. Al avanzar y completar ejercicios, se irán desbloqueando más.</p></div>'
+        : '<div class="callout info"><p>Aún no hay preguntas desbloqueadas. Lee un capítulo y avanza al siguiente, o completa un ejercicio relacionado; el progreso se guarda automáticamente en este navegador.</p></div>';
       el.innerHTML =
-        '<div class="kicker">48 preguntas</div>' +
+        '<div class="kicker">' + availableCount + ' preguntas disponibles</div>' +
         '<h1>Simulacro (Test)</h1>' +
-        '<p class="lead">Práctica inmediata o simulacro cronometrado (45 s por pregunta).</p>' +
+        '<p class="lead">Práctica inmediata o simulacro cronometrado (45 s por pregunta). Solo aparecerán temas que ya has leído o practicado.</p>' +
         '<div class="panel">' +
           '<div class="controls-row" style="margin-top:0;">' +
             '<select class="select" id="qz-f">' +
-              '<option value="ALL">Todos los módulos (48)</option>' +
-              '<option value="A">Módulo A</option>' +
-              '<option value="B/D">Retos cronometrados (B/D)</option>' +
-              '<option value="C">Módulo C</option>' +
-              '<option value="E">Módulo E</option>' +
-              '<option value="WRONG">Solo mis fallos (' + state.wrongIds.length + ')</option>' +
+              '<option value="ALL">Todos los temas leídos (' + availableCount + ')</option>' +
+              '<option value="A">Módulo A (' + getAvailableQuizQuestions('A').length + ')</option>' +
+              '<option value="B/D">Retos B/D (' + getAvailableQuizQuestions('B/D').length + ')</option>' +
+              '<option value="C">Módulo C (' + getAvailableQuizQuestions('C').length + ')</option>' +
+              '<option value="E">Módulo E (' + getAvailableQuizQuestions('E').length + ')</option>' +
+              '<option value="WRONG">Fallos de temas leídos (' + getAvailableQuizQuestions('WRONG').length + ')</option>' +
             '</select>' +
             '<select class="select" id="qz-m"><option value="practice">Modo Práctica</option><option value="exam">Simulacro (45 s/preg)</option></select>' +
-            '<button type="button" class="btn btn-primary" id="qz-go">Empezar</button>' +
+            '<button type="button" class="btn btn-primary" id="qz-go" ' + (availableCount ? '' : 'disabled') + '>Empezar</button>' +
           '</div>' +
-          '<div id="qz-msg"></div>' +
+          '<div id="qz-msg">' + availabilityMessage + '</div>' +
           (state.quizHistory.length || state.wrongIds.length
             ? '<button type="button" class="btn-link" id="qz-clear">Reiniciar historial y fallos</button>'
             : '') +
@@ -3432,14 +3494,19 @@
             '</tbody></table></div>'
           : '');
 
-      document.getElementById('qz-f').addEventListener('change', e => qFilter = e.target.value);
+      document.getElementById('qz-f').addEventListener('change', e => {
+        qFilter = e.target.value;
+        const poolSize = getAvailableQuizQuestions(qFilter).length;
+        document.getElementById('qz-go').disabled = poolSize === 0;
+        document.getElementById('qz-msg').innerHTML = poolSize
+          ? '<div class="callout info"><p>' + poolSize + ' preguntas de temas que ya has leído o practicado.</p></div>'
+          : '<div class="callout info"><p>No hay preguntas disponibles en este filtro todavía. Sigue avanzando por los capítulos o completa sus ejercicios.</p></div>';
+      });
       document.getElementById('qz-m').addEventListener('change', e => qMode = e.target.value);
       document.getElementById('qz-go').addEventListener('click', () => {
-        let pool = QUIZ_BANK.slice();
-        if (qFilter === 'WRONG') pool = pool.filter(q => state.wrongIds.includes(q.id));
-        else if (qFilter !== 'ALL') pool = pool.filter(q => q.mod === qFilter);
+        const pool = getAvailableQuizQuestions(qFilter);
         if (!pool.length) {
-          document.getElementById('qz-msg').innerHTML = '<div class="callout info"><p>No hay preguntas en este filtro todavía.</p></div>';
+          document.getElementById('qz-msg').innerHTML = '<div class="callout info"><p>Aún no hay preguntas de temas leídos en este filtro.</p></div>';
           return;
         }
         for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
