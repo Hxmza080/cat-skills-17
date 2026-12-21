@@ -1668,8 +1668,8 @@
     const MODULES = {
       A: {
         id: 'A',
-        title: 'Módulo A (Datos y Diseño)',
-        short: 'Módulo A · Datos y Diseño',
+        title: 'Módulo A: Bases de datos y diseño web',
+        short: 'Módulo A · Datos y diseño web',
         hours: '6 h',
         summary: 'Organiza datos para guardarlos en una base de datos y crea páginas accesibles con HTML, CSS adaptable y SVG.',
         chapters: [
@@ -1866,8 +1866,8 @@
 
       BD: {
         id: 'BD',
-        title: 'Módulos B y D (Speed Tests)',
-        short: 'Módulos B y D · Speed Tests',
+        title: 'Módulos B y D: Retos cronometrados',
+        short: 'Módulos B y D · Retos cronometrados',
         hours: '1 h + 1 h',
         summary: 'Practica ejercicios cronometrados de multimedia, PHP, JavaScript y CSS para aprender a revisar y mejorar su velocidad.',
         chapters: [
@@ -1914,8 +1914,8 @@
 
       C: {
         id: 'C',
-        title: 'Módulo C (Backend y API)',
-        short: 'Módulo C · Backend y API',
+        title: 'Módulo C: Servidores y APIs',
+        short: 'Módulo C · Servidores y APIs',
         hours: '6 h',
         summary: 'Crea una API con PHP: recibe solicitudes, valida datos, consulta la base de datos y devuelve respuestas seguras.',
         chapters: [
@@ -2037,8 +2037,8 @@
 
       E: {
         id: 'E',
-        title: 'Módulo E (Frontend)',
-        short: 'Módulo E · Frontend JS',
+        title: 'Módulo E: JavaScript para páginas web',
+        short: 'Módulo E · JavaScript web',
         hours: '5 h',
         summary: 'Usa JavaScript para responder a clics, actualizar una página y pedir datos a una API sin bloquear la interfaz.',
         chapters: [
@@ -2129,8 +2129,8 @@
 
       F: {
         id: 'F',
-        title: 'Módulo F y Entorno',
-        short: 'Módulo F · Entorno',
+        title: 'Módulo F: Entorno de desarrollo',
+        short: 'Módulo F · Entorno de desarrollo',
         hours: '1 h',
         summary: 'Prepara el entorno de trabajo, organiza el proyecto y presenta el resultado con una lista de comprobación.',
         chapters: [
@@ -2583,11 +2583,11 @@
         { group: 'General' },
         { id: 'home', label: 'Inicio', count: '' },
         { group: 'Módulos' },
-        { id: 'A', label: 'Módulo A (Datos y Diseño)', count: countModProgress('A') },
-        { id: 'BD', label: 'Módulos B y D (Speed Tests)', count: countModProgress('BD') },
-        { id: 'C', label: 'Módulo C (Backend y API)', count: countModProgress('C') },
-        { id: 'E', label: 'Módulo E (Frontend)', count: countModProgress('E') },
-        { id: 'F', label: 'Módulo F y Entorno', count: countModProgress('F') },
+        { id: 'A', label: 'Módulo A: Bases de datos y diseño web', count: countModProgress('A') },
+        { id: 'BD', label: 'Módulos B y D: Retos cronometrados', count: countModProgress('BD') },
+        { id: 'C', label: 'Módulo C: Servidores y APIs', count: countModProgress('C') },
+        { id: 'E', label: 'Módulo E: JavaScript para páginas web', count: countModProgress('E') },
+        { id: 'F', label: 'Módulo F: Entorno de desarrollo', count: countModProgress('F') },
         { group: 'Práctica' },
         { id: 'quiz', label: 'Simulacro (Test)', count: lastQ },
         { id: 'cheatsheet', label: 'Chuleta', count: '16' }
@@ -3125,7 +3125,7 @@
     function renderModuleF(el) {
       el.innerHTML =
         '<div class="kicker">1 h</div>' +
-        '<h1>Módulo F y Entorno</h1>' +
+        '<h1>Módulo F: Entorno de desarrollo</h1>' +
         '<div class="tabs">' +
           '<button type="button" class="tab-btn ' + (tab === 'apuntes' ? 'active' : '') + '" data-tab="apuntes">Apuntes</button>' +
           '<button type="button" class="tab-btn ' + (tab === 'entorno' ? 'active' : '') + '" data-tab="entorno">Presentación y Entorno</button>' +
@@ -3194,7 +3194,7 @@
             '<select class="select" id="qz-f">' +
               '<option value="ALL">Todos los módulos (48)</option>' +
               '<option value="A">Módulo A</option>' +
-              '<option value="B/D">Speed Tests (B/D)</option>' +
+              '<option value="B/D">Retos cronometrados (B/D)</option>' +
               '<option value="C">Módulo C</option>' +
               '<option value="E">Módulo E</option>' +
               '<option value="WRONG">Solo mis fallos (' + state.wrongIds.length + ')</option>' +
