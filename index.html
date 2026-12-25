@@ -2419,6 +2419,24 @@
         expectedRows: [['Teclado', 1], ['Ratón', 1], ['Funda', 1]], ignoreOrder: true
       },
       {
+        id: 'SQL16', title: 'Compara con la media de su grupo', concept: 'Subconsulta correlacionada', time: '3 min',
+        goal: 'Muestra cada producto que cuesta más que la media de su propia categoría, junto al nombre de la categoría.',
+        idea: 'La subconsulta usa p.categoria_id de la fila exterior. Por eso se vuelve a calcular para cada producto y solo compara precios dentro de la misma categoría.',
+        prediction: { question: 'En Accesorios (45, 18 y 12 €), ¿qué producto supera la media de su categoría?', options: ['Teclado, 45 €', 'Ratón, 18 €', 'Monitor, 120 €'], answer: 0, explanation: 'La media de Accesorios es 25 €. Teclado cuesta 45 €; Ratón y Funda quedan por debajo. Monitor es el único producto de Pantallas, así que no supera la media de su grupo.' },
+        starter: 'SELECT p.nombre, c.nombre AS categoria\nFROM productos p\nJOIN categorias c ON c.id = p.categoria_id\nWHERE ;', hint: 'Usa una subconsulta AVG(precio) con alias p2 y correlación p2.categoria_id = p.categoria_id.',
+        solution: 'SELECT p.nombre, c.nombre AS categoria\nFROM productos p\nJOIN categorias c ON c.id = p.categoria_id\nWHERE p.precio > (SELECT AVG(p2.precio) FROM productos p2 WHERE p2.categoria_id = p.categoria_id);', columns: ['nombre', 'categoria'],
+        expectedRows: [['Teclado', 'Accesorios']], ignoreOrder: true
+      },
+      {
+        id: 'SQL17', title: 'Comprueba relaciones con EXISTS', concept: 'EXISTS correlacionado', time: '2 min',
+        goal: 'Lista las categorías que tienen al menos un producto, sin incluir Audio.',
+        idea: 'EXISTS comprueba si la subconsulta encuentra alguna fila. La condición p.categoria_id = c.id conecta cada búsqueda con la categoría actual.',
+        prediction: { question: '¿Qué categorías encuentra EXISTS en estos datos?', options: ['Accesorios y Pantallas', 'Accesorios, Pantallas y Audio', 'Solo Accesorios'], answer: 0, explanation: 'Hay productos en Accesorios y Pantallas; Audio no tiene ninguno, así que su subconsulta no encuentra filas.' },
+        starter: 'SELECT c.nombre\nFROM categorias c\nWHERE ;', hint: 'Escribe EXISTS (SELECT 1 FROM productos p WHERE p.categoria_id = c.id).',
+        solution: 'SELECT c.nombre\nFROM categorias c\nWHERE EXISTS (SELECT 1 FROM productos p WHERE p.categoria_id = c.id);', columns: ['nombre'],
+        expectedRows: [['Accesorios'], ['Pantallas']], ignoreOrder: true
+      },
+      {
         id: 'SQL6', title: 'Conecta dos tablas', concept: 'INNER JOIN', time: '2 min',
         goal: 'Muestra cada producto junto al nombre de su categoría.',
         idea: 'JOIN combina tablas. ON conecta la clave de una tabla con la clave relacionada de la otra.',
