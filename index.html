@@ -2333,7 +2333,7 @@
     const SQL_SEED_PRODUCTS = [
       [1, 'Teclado', 45, 1], [2, 'Ratón', 18, 1], [3, 'Monitor', 120, 2], [4, 'Funda', 12, 1]
     ];
-    const SQL_SEED_CATEGORIES = [[1, 'Accesorios'], [2, 'Pantallas']];
+    const SQL_SEED_CATEGORIES = [[1, 'Accesorios'], [2, 'Pantallas'], [3, 'Audio']];
     let sqlEnginePromise;
 
     const SQL_LESSONS = [
@@ -2356,6 +2356,15 @@
         expectedRows: [['Teclado', 45]], ignoreOrder: true
       },
       {
+        id: 'SQL10', title: 'Elige varios valores', concept: 'IN', time: '1 min',
+        goal: 'Busca los productos que cuestan 12, 18 o 45 € usando una sola condición.',
+        idea: 'IN comprueba si un valor coincide con alguno de una lista. Es más claro que encadenar varios OR sobre la misma columna.',
+        prediction: { question: '¿Qué precios devuelve precio IN (12, 18, 45)?', options: ['12, 18 y 45', 'Solo 12 y 45', 'Cualquier precio menor que 45'], answer: 0, explanation: 'La lista contiene tres valores y todos los precios indicados coinciden; IN no significa “menor que”.' },
+        starter: 'SELECT nombre, precio\nFROM productos\nWHERE ;', hint: 'Escribe precio IN (12, 18, 45).',
+        solution: 'SELECT nombre, precio\nFROM productos\nWHERE precio IN (12, 18, 45);', columns: ['nombre', 'precio'],
+        expectedRows: [['Teclado', 45], ['Ratón', 18], ['Funda', 12]], ignoreOrder: true
+      },
+      {
         id: 'SQL3', title: 'Ordena y limita', concept: 'ORDER BY + LIMIT', time: '1 min',
         goal: 'Muestra los 2 productos más baratos, del más barato al más caro.',
         idea: 'ORDER BY ordena; ASC va de menor a mayor. LIMIT fija cuántas filas recibes.',
@@ -2372,6 +2381,15 @@
         starter: 'SELECT COUNT(*) AS , AVG(precio) AS\nFROM productos;', hint: 'Usa COUNT(*), AVG(precio) y los alias total y precio_medio.',
         solution: 'SELECT COUNT(*) AS total, AVG(precio) AS precio_medio\nFROM productos;', columns: ['total', 'precio_medio'],
         expectedRows: [[4, 48.75]], ignoreOrder: true
+      },
+      {
+        id: 'SQL11', title: 'Encuentra extremos', concept: 'MIN + MAX', time: '1 min',
+        goal: 'Averigua el precio más bajo y el más alto de la tienda.',
+        idea: 'MIN encuentra el menor valor y MAX el mayor. Son funciones de agregación: devuelven un resultado por conjunto de filas.',
+        prediction: { question: 'Con precios 45, 18, 120 y 12, ¿qué devuelve MIN(precio) y MAX(precio)?', options: ['12 y 120', '18 y 45', '195 y 4'], answer: 0, explanation: 'El menor precio es 12 y el mayor es 120. 195 sería la suma; 4, el número de productos.' },
+        starter: 'SELECT MIN(precio) AS , MAX(precio) AS\nFROM productos;', hint: 'Usa los alias minimo y maximo para que las columnas se entiendan.',
+        solution: 'SELECT MIN(precio) AS minimo, MAX(precio) AS maximo\nFROM productos;', columns: ['minimo', 'maximo'],
+        expectedRows: [[12, 120]], ignoreOrder: true
       },
       {
         id: 'SQL5', title: 'Agrupa resultados', concept: 'GROUP BY + HAVING', time: '2 min',
@@ -2392,6 +2410,15 @@
         expectedRows: [['Teclado', 'Accesorios'], ['Ratón', 'Accesorios'], ['Monitor', 'Pantallas'], ['Funda', 'Accesorios']], ignoreOrder: true
       },
       {
+        id: 'SQL12', title: 'Conserva categorías vacías', concept: 'LEFT JOIN', time: '2 min',
+        goal: 'Lista todas las categorías y cuántos productos tienen, incluida Audio aunque todavía no tenga ninguno.',
+        idea: 'LEFT JOIN conserva todas las filas de la tabla de la izquierda. Cuando no hay coincidencia a la derecha, sus columnas son NULL; COUNT(p.id) los deja fuera del recuento.',
+        prediction: { question: '¿Qué total debe aparecer para Audio si no tiene productos?', options: ['0', '1 por la fila de categoría', 'No aparece en el resultado'], answer: 0, explanation: 'LEFT JOIN mantiene Audio; p.id queda en NULL. COUNT(p.id) cuenta solo ids no nulos, así que el total es 0.' },
+        starter: 'SELECT c.nombre, COUNT(p.id) AS total\nFROM categorias c\nLEFT JOIN productos p ON ;\nGROUP BY c.id, c.nombre;', hint: 'Une p.categoria_id con c.id. Cuenta p.id, no COUNT(*), para que Audio tenga total 0.',
+        solution: 'SELECT c.nombre, COUNT(p.id) AS total\nFROM categorias c\nLEFT JOIN productos p ON p.categoria_id = c.id\nGROUP BY c.id, c.nombre;', columns: ['nombre', 'total'],
+        expectedRows: [['Accesorios', 3], ['Pantallas', 1], ['Audio', 0]], ignoreOrder: true
+      },
+      {
         id: 'SQL8', title: 'Evita repetir resultados', concept: 'DISTINCT', time: '1 min',
         goal: 'Muestra una sola vez cada categoria_id que aparece en productos.',
         idea: 'DISTINCT quita duplicados de las columnas que has seleccionado. No cambia la tabla: solo limpia el resultado de esta consulta.',
@@ -2408,6 +2435,15 @@
         starter: 'SELECT nombre, precio\nFROM productos\nWHERE ;', hint: 'Filtra con precio BETWEEN 12 AND 45.',
         solution: 'SELECT nombre, precio\nFROM productos\nWHERE precio BETWEEN 12 AND 45;', columns: ['nombre', 'precio'],
         expectedRows: [['Teclado', 45], ['Ratón', 18], ['Funda', 12]], ignoreOrder: true
+      },
+      {
+        id: 'SQL13', title: 'Clasifica con condiciones', concept: 'CASE + WHEN', time: '2 min',
+        goal: 'Etiqueta cada producto como Económico si cuesta menos de 20 €, y como Estándar en los demás casos.',
+        idea: 'CASE evalúa condiciones en orden y devuelve el resultado del primer WHEN que se cumple. ELSE cubre los casos restantes; END cierra la expresión.',
+        prediction: { question: '¿Qué etiqueta recibe Teclado si cuesta 45 € y la condición es precio < 20?', options: ['Estándar', 'Económico', 'No recibe ninguna etiqueta aunque haya ELSE'], answer: 0, explanation: '45 no es menor que 20, así que no se cumple WHEN y el resultado viene de ELSE: Estándar.' },
+        starter: "SELECT nombre, CASE WHEN  THEN 'Económico' ELSE 'Estándar' END AS tramo\nFROM productos;", hint: 'Completa WHEN con precio < 20; ELSE ya cubre los demás precios.',
+        solution: "SELECT nombre, CASE WHEN precio < 20 THEN 'Económico' ELSE 'Estándar' END AS tramo\nFROM productos;", columns: ['nombre', 'tramo'],
+        expectedRows: [['Teclado', 'Estándar'], ['Ratón', 'Económico'], ['Monitor', 'Estándar'], ['Funda', 'Económico']], ignoreOrder: true
       },
       {
         id: 'SQL7', title: 'Cambia datos con cuidado', concept: 'INSERT + UPDATE + DELETE', time: '3 min',
