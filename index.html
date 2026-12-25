@@ -2941,7 +2941,7 @@
     };
 
     /* =====================================================================
-       48 PREGUNTAS DEL SIMULACRO (con código estilizado)
+       68 PREGUNTAS DEL SIMULACRO (con código estilizado)
        ===================================================================== */
     const QUIZ_BANK = [
       { id: 1, mod: 'A', q: 'En una relación 1:N entre categorías y productos, ¿dónde va la FOREIGN KEY?', opts: ['En categorias', 'En productos', 'En ambas', 'En ninguna'], ans: 1, exp: 'En relaciones 1:N la clave foránea siempre se coloca en el lado N.' },
@@ -2991,7 +2991,27 @@
       { id: 45, mod: 'E', q: 'Con `204 No Content`, ¿qué debes evitar?', opts: ['Mirar response.ok', 'Llamar a response.json()', 'Usar await', 'Leer status'], ans: 1, exp: 'El cuerpo está vacío y response.json() lanzará error.' },
       { id: 46, mod: 'E', q: 'Para cancelar una petición `fetch()`, ¿qué API se usa?', opts: ['setTimeout', 'AbortController', 'clearInterval', 'EventSource'], ans: 1, exp: 'Se pasa { signal: controller.signal } a fetch().' },
       { id: 47, mod: 'E', q: 'Para mostrar texto no fiable evitando XSS, ¿qué propiedad usas?', opts: ['innerHTML', 'textContent', 'outerHTML', 'eval'], ans: 1, exp: 'textContent inserta texto plano sin ejecutar HTML.' },
-      { id: 48, mod: 'E', q: '¿Qué función JS repite una tarea cada X milisegundos?', opts: ['setTimeout', 'setInterval', 'clearInterval', 'Promise.resolve'], ans: 1, exp: 'setInterval repite; setTimeout ejecuta una sola vez.' }
+      { id: 48, mod: 'E', q: '¿Qué función JS repite una tarea cada X milisegundos?', opts: ['setTimeout', 'setInterval', 'clearInterval', 'Promise.resolve'], ans: 1, exp: 'setInterval repite; setTimeout ejecuta una sola vez.' },
+      { id: 49, mod: 'A', q: '¿Qué restricción evita precios negativos en una tabla?', opts: ['DEFAULT', 'CHECK (precio >= 0)', 'AUTO_INCREMENT', 'INDEX'], ans: 1, exp: 'CHECK valida una condición para cada valor insertado o actualizado.' },
+      { id: 50, mod: 'A', q: '¿Qué conserva LEFT JOIN cuando no encuentra coincidencia a la derecha?', opts: ['Nada', 'La fila izquierda con columnas derechas NULL', 'Solo la fila derecha', 'Un error'], ans: 1, exp: 'LEFT JOIN conserva todas las filas de la tabla izquierda; las columnas sin coincidencia quedan en NULL.' },
+      { id: 51, mod: 'A', q: '¿Qué cláusula filtra grupos después de GROUP BY?', opts: ['WHERE', 'HAVING', 'LIMIT', 'ON'], ans: 1, exp: 'HAVING filtra grupos; WHERE filtra filas antes de agrupar.' },
+      { id: 52, mod: 'A', q: 'En una clave foránea, ¿qué hace ON DELETE RESTRICT?', opts: ['Borra también las filas hijas', 'Impide borrar el registro padre mientras tenga dependencias', 'Pone todas las columnas a cero', 'Desactiva la clave'], ans: 1, exp: 'RESTRICT bloquea el borrado del registro referenciado si aún existen filas dependientes.' },
+      { id: 53, mod: 'B/D', q: '¿Qué método Canvas limpia un área rectangular antes de volver a dibujar?', opts: ['fillRect()', 'clearRect()', 'resetArea()', 'removeChild()'], ans: 1, exp: 'clearRect(x, y, width, height) borra el área del canvas.' },
+      { id: 54, mod: 'B/D', q: '¿Qué contexto devuelve `canvas.getContext("2d")`?', opts: ['Un contexto de dibujo 2D', 'Un nodo SVG', 'Una imagen', 'Una promesa'], ans: 0, exp: 'El contexto 2D expone las operaciones de dibujo del canvas.' },
+      { id: 55, mod: 'B/D', q: '¿Qué selector coincide solo con los `li` hijos directos de `ul`?', opts: ['ul li', 'ul > li', 'ul + li', 'ul ~ li'], ans: 1, exp: 'El combinador > selecciona hijos directos, no descendientes más profundos.' },
+      { id: 56, mod: 'B/D', q: '¿Cómo ordenas números de mayor a menor sin modificar el array original?', opts: ['arr.sort()', '[...arr].sort((a, b) => b - a)', 'arr.reverse()', 'arr.filter((a, b) => a - b)'], ans: 1, exp: 'Copia primero con spread y usa un comparador numérico descendente.' },
+      { id: 57, mod: 'C', q: '¿Qué estado HTTP usarías si el cuerpo JSON recibido no se puede interpretar?', opts: ['201', '204', '400', '500'], ans: 2, exp: '400 Bad Request indica que el cliente envió una solicitud inválida.' },
+      { id: 58, mod: 'C', q: '¿Cómo se envía el token de acceso en una petición HTTP Bearer?', opts: ['Cookie: Bearer', 'Authorization: Bearer <token>', 'Content-Type: Bearer', 'Accept: <token>'], ans: 1, exp: 'El esquema Bearer se transmite en la cabecera Authorization.' },
+      { id: 59, mod: 'C', q: '¿Qué conviene devolver tras crear correctamente un recurso con POST?', opts: ['201 Created', '204 No Content siempre', '301 Moved Permanently', '405 Method Not Allowed'], ans: 0, exp: '201 Created comunica que se creó un nuevo recurso.' },
+      { id: 60, mod: 'C', q: '¿Qué tipo MIME identifica un flujo Server-Sent Events?', opts: ['application/json', 'text/event-stream', 'text/html', 'image/svg+xml'], ans: 1, exp: 'SSE requiere Content-Type: text/event-stream.' },
+      { id: 61, mod: 'E', q: '¿Qué método evita que un formulario recargue la página al enviarse?', opts: ['event.stop()', 'event.preventDefault()', 'event.cancel()', 'event.pause()'], ans: 1, exp: 'preventDefault() cancela la acción predeterminada del navegador.' },
+      { id: 62, mod: 'E', q: '¿Qué propiedad asigna texto sin interpretarlo como HTML?', opts: ['innerHTML', 'textContent', 'outerHTML', 'document.write'], ans: 1, exp: 'textContent trata el contenido como texto y no interpreta etiquetas.' },
+      { id: 63, mod: 'E', q: '¿Qué debes hacer con una respuesta fetch de estado 204?', opts: ['Leerla con response.json()', 'No intentar analizar un cuerpo', 'Reintentar siempre', 'Convertirla a XML'], ans: 1, exp: '204 No Content no incluye cuerpo; no llames a response.json().' },
+      { id: 64, mod: 'E', q: '¿Qué atributo de una URL codifica un valor para usarlo como componente?', opts: ['encodeURIComponent()', 'JSON.stringify()', 'decodeURI()', 'escapeHTML()'], ans: 0, exp: 'encodeURIComponent codifica caracteres especiales dentro de un parámetro o segmento.' },
+      { id: 65, mod: 'F', q: '¿Qué combinación describe el entorno local del módulo?', opts: ['Apache, PHP 8 y MariaDB', 'Solo un navegador', 'Un servidor remoto obligatorio', 'Un framework de IA'], ans: 0, exp: 'El entorno indicado incluye Apache, PHP 8 y MariaDB en local.' },
+      { id: 66, mod: 'F', q: '¿Qué herramienta indicada sirve para transferir archivos mediante SFTP?', opts: ['FileZilla', 'GIMP', 'Inkscape', 'Zeal'], ans: 0, exp: 'FileZilla aparece como herramienta de transferencia SFTP.' },
+      { id: 67, mod: 'F', q: 'En la demo, ¿qué decisión de backend conviene explicar?', opts: ['PDO preparado y contraseñas con password_hash', 'El color favorito del navegador', 'La velocidad del teclado', 'La resolución de la pantalla'], ans: 0, exp: 'El guion destaca PDO preparado y password_hash como decisiones de backend.' },
+      { id: 68, mod: 'F', q: '¿Qué herramienta se recomienda para editar gráficos vectoriales?', opts: ['Inkscape', 'MariaDB', 'Chromium', 'npm'], ans: 0, exp: 'Inkscape es una de las herramientas del entorno para gráficos vectoriales.' }
     ];
 
     const QUESTION_CHAPTERS = {
@@ -3000,7 +3020,12 @@
       14: ['A6'], 15: ['A6'], 16: ['A6'], 17: ['A6'],
       18: ['A7'], 19: ['A7'], 20: ['A7'], 21: ['A7'], 22: ['A7'], 23: ['A7'], 24: ['A7'], 25: ['A7'], 26: ['A8', 'B2'],
       27: ['C2'], 28: ['C4'], 29: ['C3'], 30: ['C1'], 31: ['C1'], 32: ['C1', 'C4'], 33: ['C4'], 34: ['C1', 'C4'], 35: ['C2'], 36: ['C4'], 37: ['C6'],
-      38: ['E1'], 39: ['E1'], 40: ['E2'], 41: ['E2'], 42: ['E3'], 43: ['E1'], 44: ['E4'], 45: ['E4'], 46: ['E4'], 47: ['E7'], 48: ['E5']
+      38: ['E1'], 39: ['E1'], 40: ['E2'], 41: ['E2'], 42: ['E3'], 43: ['E1'], 44: ['E4'], 45: ['E4'], 46: ['E4'], 47: ['E7'], 48: ['E5'],
+      49: ['A3'], 50: ['A4'], 51: ['A4'], 52: ['A3'],
+      53: ['B2'], 54: ['B2'], 55: ['B3'], 56: ['B3'],
+      57: ['C1'], 58: ['C4'], 59: ['C1'], 60: ['C6'],
+      61: ['E2'], 62: ['E7'], 63: ['E4'], 64: ['E7'],
+      65: ['F2'], 66: ['F2'], 67: ['F1'], 68: ['F2']
     };
 
     function isQuizQuestionUnlocked(question) {
@@ -3098,7 +3123,7 @@
 
     function renderSidebar() {
       const latestPractice = state.quizHistory.find(result => result.mode !== 'Reto diario' && result.mode !== 'Repaso');
-      const lastQ = latestPractice ? latestPractice.score + '/' + latestPractice.total : '0/48';
+      const lastQ = latestPractice ? latestPractice.score + '/' + latestPractice.total : '0/68';
       const nav = document.getElementById('sidebar-nav');
       const items = [
         { group: 'General' },
@@ -4035,7 +4060,7 @@
     }
 
     /* =====================================================================
-       SIMULACRO (48 PREGUNTAS)
+       SIMULACRO (68 PREGUNTAS)
        ===================================================================== */
     let qFilter = 'ALL';
     let qMode = 'practice';
@@ -4158,6 +4183,7 @@
               '<option value="B/D">Retos B/D (' + getAvailableQuizQuestions('B/D').length + ')</option>' +
               '<option value="C">Módulo C (' + getAvailableQuizQuestions('C').length + ')</option>' +
               '<option value="E">Módulo E (' + getAvailableQuizQuestions('E').length + ')</option>' +
+              '<option value="F">Módulo F (' + getAvailableQuizQuestions('F').length + ')</option>' +
               '<option value="WRONG">Fallos de temas leídos (' + getAvailableQuizQuestions('WRONG').length + ')</option>' +
             '</select>' +
             '<select class="select" id="qz-m"><option value="practice">Modo Práctica</option><option value="exam">Simulacro (45 s/preg)</option></select>' +
