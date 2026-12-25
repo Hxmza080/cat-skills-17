@@ -3496,6 +3496,7 @@
         '<div class="tabs">' +
           '<button type="button" class="tab-btn ' + (tab === 'apuntes' ? 'active' : '') + '" data-tab="apuntes">Apuntes</button>' +
           '<button type="button" class="tab-btn ' + (tab === 'ejercicios' ? 'active' : '') + '" data-tab="ejercicios">Ejercicios (' + EXERCISES[modId].length + ')</button>' +
+          '<button type="button" class="tab-btn ' + (tab === 'examen' ? 'active' : '') + '" data-tab="examen">Examen (' + getAvailableQuizQuestions(modId).length + ')</button>' +
           (modId === 'C' ? '<button type="button" class="tab-btn ' + (tab === 'http' ? 'active' : '') + '" data-tab="http">Probador HTTP</button>' : '') +
         '</div>' +
         '<div id="mod-body"></div>';
@@ -3503,7 +3504,35 @@
       const body = document.getElementById('mod-body');
       if (tab === 'apuntes') renderChapter(body, modId);
       else if (tab === 'ejercicios') renderExerciseWorkspace(body, modId);
+      else if (tab === 'examen') renderModuleExam(body, modId);
       else if (tab === 'http') renderHttpTester(body);
+    }
+
+    function renderModuleExam(container, modId) {
+      const available = getAvailableQuizQuestions(modId).length;
+      container.innerHTML =
+        '<div class="kicker">Examen del módulo · 45 s por pregunta</div>' +
+        '<h2 style="margin-top:0;">Comprueba lo que has aprendido</h2>' +
+        '<p>Preguntas mezcladas de este módulo, con explicación al terminar cada respuesta. El examen se guarda en tu historial.</p>' +
+        (available
+          ? '<div class="callout info"><p>Ahora tienes <strong>' + available + '</strong> preguntas disponibles. Se añadirán más al leer capítulos y completar ejercicios.</p></div>' +
+            '<button type="button" class="btn btn-primary" id="module-exam-start">Empezar examen</button>'
+          : '<div class="callout info"><p>Aún no hay preguntas desbloqueadas. Lee un capítulo de este módulo o completa uno de sus ejercicios y vuelve aquí.</p></div>') +
+        '<p class="home-meta" style="margin-top:14px;">Puedes salir en cualquier momento. Las respuestas incorrectas se guardan para repasar.</p>';
+
+      const start = document.getElementById('module-exam-start');
+      if (start) start.addEventListener('click', () => {
+        const pool = getAvailableQuizQuestions(modId);
+        if (!pool.length) return renderModuleExam(container, modId);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        qFilter = modId;
+        qMode = 'exam';
+        qSession = { pool, idx: 0, score: 0, answered: false, timeLeft: 45 };
+        renderQuizStep();
+      });
     }
 
     function markChapterRead(chapterId) {
