@@ -2401,6 +2401,24 @@
         expectedRows: [[1, 3]], ignoreOrder: true
       },
       {
+        id: 'SQL14', title: 'Compara con una subconsulta', concept: 'Subconsulta escalar', time: '2 min',
+        goal: 'Muestra los productos cuyo precio supera el precio medio de todos los productos.',
+        idea: 'Una subconsulta entre paréntesis puede calcular un valor para la consulta principal. Aquí AVG devuelve un solo precio y la consulta exterior lo compara con cada producto.',
+        prediction: { question: '¿Qué devuelve precio > (SELECT AVG(precio) FROM productos)?', options: ['Los productos más caros que la media', 'Todos los productos porque AVG devuelve varias filas', 'Solo el precio medio'], answer: 0, explanation: 'La subconsulta calcula un único valor (48,75) y la consulta exterior conserva productos con un precio superior: Monitor, a 120 €.' },
+        starter: 'SELECT nombre, precio\nFROM productos\nWHERE precio > ;', hint: 'Compara precio con (SELECT AVG(precio) FROM productos).',
+        solution: 'SELECT nombre, precio\nFROM productos\nWHERE precio > (SELECT AVG(precio) FROM productos);', columns: ['nombre', 'precio'],
+        expectedRows: [['Monitor', 120]], ignoreOrder: true
+      },
+      {
+        id: 'SQL15', title: 'Filtra con una subconsulta', concept: 'IN + subconsulta', time: '2 min',
+        goal: 'Muestra los productos que pertenecen a una categoría cuyo nombre es Accesorios, sin unir las tablas manualmente.',
+        idea: 'La subconsulta obtiene los id de categorias que cumplen la condición. IN comprueba si categoria_id aparece entre esos resultados.',
+        prediction: { question: '¿Qué productos devuelve categoria_id IN (SELECT id FROM categorias WHERE nombre = \'Accesorios\')?', options: ['Teclado, Ratón y Funda', 'Solo Monitor', 'Todos los productos'], answer: 0, explanation: 'La consulta interna encuentra el id 1 de Accesorios; IN selecciona los productos con categoria_id 1: Teclado, Ratón y Funda.' },
+        starter: 'SELECT nombre, categoria_id\nFROM productos\nWHERE categoria_id IN ;', hint: 'Después de IN escribe (SELECT id FROM categorias WHERE nombre = \'Accesorios\').',
+        solution: "SELECT nombre, categoria_id\nFROM productos\nWHERE categoria_id IN (SELECT id FROM categorias WHERE nombre = 'Accesorios');", columns: ['nombre', 'categoria_id'],
+        expectedRows: [['Teclado', 1], ['Ratón', 1], ['Funda', 1]], ignoreOrder: true
+      },
+      {
         id: 'SQL6', title: 'Conecta dos tablas', concept: 'INNER JOIN', time: '2 min',
         goal: 'Muestra cada producto junto al nombre de su categoría.',
         idea: 'JOIN combina tablas. ON conecta la clave de una tabla con la clave relacionada de la otra.',
