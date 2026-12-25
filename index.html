@@ -1037,6 +1037,52 @@
       color: var(--text);
     }
 
+    /* MySQL practice lab */
+    .sql-course { max-width: 1100px; margin: 0 auto; }
+    .sql-course-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .sql-course-head h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; }
+    .sql-course-head p { max-width: 620px; margin: 8px 0 0; color: var(--text-muted); }
+    .sql-step-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+    .sql-step-button { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 5px; padding: 7px 10px; color: var(--text-muted); background: var(--surface); font-size: 13px; }
+    .sql-step-button[aria-current="step"] { border-color: var(--accent); color: var(--text); background: var(--surface-2); }
+    .sql-step-button .dot { width: 7px; height: 7px; }
+    .sql-lesson-card { border: 1px solid var(--border); border-radius: 7px; background: var(--surface); padding: clamp(16px, 3vw, 24px); margin-bottom: 16px; }
+    .sql-lesson-meta { color: var(--text-dim); font-size: 13px; margin-bottom: 8px; }
+    .sql-lesson-card h2 { margin: 0 0 8px; font-size: 23px; line-height: 1.3; }
+    .sql-prediction { margin: 18px 0 20px; padding: 16px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface-2); }
+    .sql-prediction legend { padding: 0 6px; font-weight: 600; color: var(--text); }
+    .sql-prediction p { margin: 0 0 12px; }
+    .sql-options { display: grid; gap: 8px; }
+    .sql-option { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--text); text-align: left; }
+    .sql-option:hover:not(:disabled), .sql-option.selected { border-color: var(--accent); }
+    .sql-option:disabled { cursor: default; opacity: 1; }
+    .sql-prediction-feedback { margin: 12px 0 0; color: var(--text-muted); font-size: 14px; }
+    .sql-workbench { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
+    .sql-data-panel, .sql-editor-panel { min-width: 0; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; background: var(--surface); }
+    .sql-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+    .sql-panel-heading strong { font-size: 13px; }
+    .sql-panel-heading span { color: var(--text-dim); font-size: 12px; }
+    .sql-tables { display: grid; gap: 14px; padding: 12px; }
+    .sql-data-table { min-width: 0; }
+    .sql-data-table h3 { margin: 0 0 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .sql-data-table .table-wrap { margin: 0; border-radius: 4px; }
+    .sql-data-table table { min-width: 0; font-size: 12px; }
+    .sql-data-table th, .sql-data-table td { padding: 6px 8px; }
+    .sql-editor-panel .sql-editor { min-height: 190px; margin: 0; border: 0; border-radius: 0; background: var(--text); color: var(--bg); font-size: 14px; line-height: 1.65; }
+    .sql-editor-panel .controls-row { padding: 10px 12px; border-top: 1px solid var(--border); }
+    .sql-editor-panel .btn-primary { min-width: 140px; }
+    .sql-feedback { margin-top: 14px; }
+    .sql-feedback:empty { display: none; }
+    .sql-result-label { margin: 14px 0 6px; color: var(--text-dim); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .sql-error-output { padding: 12px; border-top: 1px solid var(--border); color: var(--err); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; white-space: pre-wrap; }
+    .sql-course-foot { color: var(--text-dim); font-size: 13px; margin-top: 22px; }
+    .sql-course-foot a { text-decoration: underline; }
+    @media (max-width: 760px) {
+      .sql-course-head { align-items: flex-start; flex-direction: column; }
+      .sql-step-button { flex: 1 1 calc(50% - 8px); justify-content: flex-start; }
+      .sql-workbench { grid-template-columns: minmax(0, 1fr); }
+    }
+
     /* Exercise workspace */
     .panel {
       border: 1px solid var(--border);
@@ -1442,10 +1488,10 @@
         left: 0;
         top: 0;
         transform: translateX(-100%);
-        box-shadow: 18px 0 42px rgba(0, 0, 0, 0.24);
       }
       .sidebar.open {
         transform: translateX(0);
+        box-shadow: 18px 0 42px rgba(0, 0, 0, 0.24);
       }
       .sidebar-close,
       .menu-btn {
@@ -1619,6 +1665,7 @@
     </div>
   </div>
 
+  <script src="assets/sql-wasm.js"></script>
   <script>
   (function () {
     'use strict';
@@ -1700,6 +1747,7 @@
         read: {},
         exCode: {},
         exDone: {},
+        sqlRecall: {},
         ubuntu: {},
         pres: { s1: '', s2: '', s3: '', s4: '' },
         wrongIds: [],
@@ -1721,6 +1769,7 @@
           read: p.read && typeof p.read === 'object' ? p.read : {},
           exCode: p.exCode && typeof p.exCode === 'object' ? p.exCode : {},
           exDone: p.exDone && typeof p.exDone === 'object' ? p.exDone : {},
+          sqlRecall: p.sqlRecall && typeof p.sqlRecall === 'object' ? p.sqlRecall : {},
           ubuntu: p.ubuntu && typeof p.ubuntu === 'object' ? p.ubuntu : {},
           pres: p.pres && typeof p.pres === 'object' ? Object.assign(d.pres, p.pres) : d.pres,
           wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : [],
@@ -2279,6 +2328,100 @@
     };
 
     /* =====================================================================
+       Ruta de práctica MySQL para principiantes
+       ===================================================================== */
+    const SQL_SEED_PRODUCTS = [
+      [1, 'Teclado', 45, 1], [2, 'Ratón', 18, 1], [3, 'Monitor', 120, 2], [4, 'Funda', 12, 1]
+    ];
+    const SQL_SEED_CATEGORIES = [[1, 'Accesorios'], [2, 'Pantallas']];
+    let sqlEnginePromise;
+
+    const SQL_LESSONS = [
+      {
+        id: 'SQL1', title: 'Pide solo lo necesario', concept: 'SELECT + FROM', time: '2 min',
+        goal: 'Muestra el nombre y el precio de cada producto.',
+        idea: 'SELECT elige columnas. FROM elige la tabla de donde salen.',
+        prediction: { question: 'Antes de escribir: ¿qué hace SELECT nombre, precio FROM productos?', options: ['Muestra esas dos columnas de cada fila', 'Borra nombre y precio', 'Filtra productos que cuesten menos de 50'], answer: 0, explanation: 'SELECT decide qué columnas ves; FROM indica de qué tabla salen. Todavía no se ha filtrado ninguna fila.' },
+        starter: 'SELECT\nFROM productos;', hint: 'Escribe nombre y precio después de SELECT, separados por coma.',
+        solution: 'SELECT nombre, precio\nFROM productos;', columns: ['nombre', 'precio'],
+        expectedRows: [['Teclado', 45], ['Ratón', 18], ['Monitor', 120], ['Funda', 12]], ignoreOrder: true
+      },
+      {
+        id: 'SQL2', title: 'Filtra filas', concept: 'WHERE + AND + LIKE', time: '2 min',
+        goal: 'Busca productos de menos de 50 € cuyo nombre contiene la letra e.',
+        idea: 'WHERE filtra filas; AND exige que las dos condiciones se cumplan. En LIKE, % representa cualquier texto.',
+        prediction: { question: '¿Qué producto queda si precio < 50 AND nombre LIKE \'%e%\'?', options: ['Teclado, 45 €', 'Ratón, 18 €', 'Monitor, 120 €'], answer: 0, explanation: 'Teclado cuesta menos de 50 y tiene una e. Ratón y Monitor fallan al menos una de las dos condiciones.' },
+        starter: 'SELECT nombre, precio\nFROM productos\nWHERE ;', hint: 'Combina precio < 50 AND nombre LIKE \'%e%\'.',
+        solution: "SELECT nombre, precio\nFROM productos\nWHERE precio < 50 AND nombre LIKE '%e%';", columns: ['nombre', 'precio'],
+        expectedRows: [['Teclado', 45]], ignoreOrder: true
+      },
+      {
+        id: 'SQL3', title: 'Ordena y limita', concept: 'ORDER BY + LIMIT', time: '1 min',
+        goal: 'Muestra los 2 productos más baratos, del más barato al más caro.',
+        idea: 'ORDER BY ordena; ASC va de menor a mayor. LIMIT fija cuántas filas recibes.',
+        prediction: { question: '¿Qué producto aparece primero al ordenar por precio ASC?', options: ['Ratón, 18 €', 'Funda, 12 €', 'Teclado, 45 €'], answer: 1, explanation: 'Funda cuesta 12 €, el precio más bajo. ASC ordena de menor a mayor.' },
+        starter: 'SELECT nombre, precio\nFROM productos\nORDER BY ;', hint: 'Ordena por precio ASC y limita el resultado a 2 filas.',
+        solution: 'SELECT nombre, precio\nFROM productos\nORDER BY precio ASC\nLIMIT 2;', columns: ['nombre', 'precio'],
+        expectedRows: [['Funda', 12], ['Ratón', 18]], ignoreOrder: false
+      },
+      {
+        id: 'SQL4', title: 'Cuenta y calcula', concept: 'COUNT + AVG', time: '2 min',
+        goal: 'Cuenta productos y calcula el precio medio. Pon un nombre a cada resultado.',
+        idea: 'COUNT cuenta filas; AVG calcula la media. AS pone una etiqueta legible a cada columna.',
+        prediction: { question: 'Hay cuatro precios: 45, 18, 120 y 12. ¿Cuál es su media?', options: ['48,75 €', '45 €', '195 €'], answer: 0, explanation: 'La suma es 195; 195 dividido entre 4 productos da 48,75.' },
+        starter: 'SELECT COUNT(*) AS , AVG(precio) AS\nFROM productos;', hint: 'Usa COUNT(*), AVG(precio) y los alias total y precio_medio.',
+        solution: 'SELECT COUNT(*) AS total, AVG(precio) AS precio_medio\nFROM productos;', columns: ['total', 'precio_medio'],
+        expectedRows: [[4, 48.75]], ignoreOrder: true
+      },
+      {
+        id: 'SQL5', title: 'Agrupa resultados', concept: 'GROUP BY + HAVING', time: '2 min',
+        goal: 'Cuenta los productos por categoría y deja solo las categorías con 2 o más.',
+        idea: 'GROUP BY crea grupos. HAVING filtra grupos después de contarlos; WHERE filtra filas antes.',
+        prediction: { question: '¿Qué categoría supera HAVING COUNT(*) >= 2?', options: ['Pantallas: 1 producto', 'Accesorios: 3 productos', 'Las dos categorías'], answer: 1, explanation: 'Accesorios tiene tres productos. Pantallas tiene uno; HAVING elimina ese grupo.' },
+        starter: 'SELECT categoria_id, COUNT(*) AS total\nFROM productos\nGROUP BY ;', hint: 'Agrupa por categoria_id; luego usa HAVING COUNT(*) >= 2.',
+        solution: 'SELECT categoria_id, COUNT(*) AS total\nFROM productos\nGROUP BY categoria_id\nHAVING COUNT(*) >= 2;', columns: ['categoria_id', 'total'],
+        expectedRows: [[1, 3]], ignoreOrder: true
+      },
+      {
+        id: 'SQL6', title: 'Conecta dos tablas', concept: 'INNER JOIN', time: '2 min',
+        goal: 'Muestra cada producto junto al nombre de su categoría.',
+        idea: 'JOIN combina tablas. ON conecta la clave de una tabla con la clave relacionada de la otra.',
+        prediction: { question: '¿Qué conecta ON p.categoria_id = c.id?', options: ['Cada producto con su categoría', 'Todos los productos con todos los productos', 'Solo las categorías vacías'], answer: 0, explanation: 'categoria_id guarda el id de categorias. La igualdad empareja las filas relacionadas.' },
+        starter: 'SELECT p.nombre AS producto, c.nombre AS categoria\nFROM productos p\nJOIN categorias c ON ;', hint: 'Conecta p.categoria_id con c.id.',
+        solution: 'SELECT p.nombre AS producto, c.nombre AS categoria\nFROM productos p\nINNER JOIN categorias c ON p.categoria_id = c.id;', columns: ['producto', 'categoria'],
+        expectedRows: [['Teclado', 'Accesorios'], ['Ratón', 'Accesorios'], ['Monitor', 'Pantallas'], ['Funda', 'Accesorios']], ignoreOrder: true
+      },
+      {
+        id: 'SQL8', title: 'Evita repetir resultados', concept: 'DISTINCT', time: '1 min',
+        goal: 'Muestra una sola vez cada categoria_id que aparece en productos.',
+        idea: 'DISTINCT quita duplicados de las columnas que has seleccionado. No cambia la tabla: solo limpia el resultado de esta consulta.',
+        prediction: { question: 'Tres productos pertenecen a Accesorios y uno a Pantallas. ¿Cuántos ids distintos devuelve SELECT DISTINCT categoria_id?', options: ['Dos: 1 y 2', 'Cuatro: uno por producto', 'Uno: solo el id más repetido'], answer: 0, explanation: 'DISTINCT conserva una fila por cada valor diferente. En estos datos los ids son 1 y 2.' },
+        starter: 'SELECT categoria_id\nFROM productos;', hint: 'Añade DISTINCT justo después de SELECT.',
+        solution: 'SELECT DISTINCT categoria_id\nFROM productos;', columns: ['categoria_id'],
+        expectedRows: [[1], [2]], ignoreOrder: true
+      },
+      {
+        id: 'SQL9', title: 'Busca dentro de un intervalo', concept: 'BETWEEN + AND', time: '1 min',
+        goal: 'Muestra nombre y precio de los productos que cuestan entre 12 y 45 € (incluidos).',
+        idea: 'BETWEEN marca un intervalo e incluye sus dos extremos. BETWEEN 12 AND 45 equivale a precio >= 12 AND precio <= 45.',
+        prediction: { question: '¿Qué significa precio BETWEEN 12 AND 45?', options: ['Precio desde 12 hasta 45, incluidos', 'Solo precio igual a 12 o 45', 'Precio mayor que 12 y menor que 45, sin incluirlos'], answer: 0, explanation: 'BETWEEN incluye el valor inicial y el final; por eso también entran los productos que cuestan exactamente 12 o 45.' },
+        starter: 'SELECT nombre, precio\nFROM productos\nWHERE ;', hint: 'Filtra con precio BETWEEN 12 AND 45.',
+        solution: 'SELECT nombre, precio\nFROM productos\nWHERE precio BETWEEN 12 AND 45;', columns: ['nombre', 'precio'],
+        expectedRows: [['Teclado', 45], ['Ratón', 18], ['Funda', 12]], ignoreOrder: true
+      },
+      {
+        id: 'SQL7', title: 'Cambia datos con cuidado', concept: 'INSERT + UPDATE + DELETE', time: '3 min',
+        goal: 'Añade Cable a 9 € en Accesorios, cambia su precio a 10 € y bórralo con su id (5).',
+        idea: 'INSERT añade; UPDATE cambia; DELETE borra. UPDATE y DELETE necesitan un WHERE específico.',
+        prediction: { question: '¿Qué pasa con UPDATE productos SET precio = 10 si olvidas WHERE?', options: ['Se actualizan todos los productos', 'No cambia ninguna fila', 'Solo cambia Cable'], answer: 0, explanation: 'Sin WHERE, UPDATE aplica el cambio a todas las filas. Este laboratorio bloquea consultas de UPDATE/DELETE sin un objetivo concreto.' },
+        starter: "INSERT INTO productos (nombre, precio, categoria_id)\nVALUES ('Cable', 9, 1);\n\nUPDATE productos\nSET precio = 10\nWHERE id = 5;\n\nDELETE FROM productos\nWHERE id = 5;",
+        hint: 'Las tres sentencias deben ir en orden. Cable pertenece a categoria_id 1. Limita UPDATE y DELETE a WHERE id = 5.',
+        solution: "INSERT INTO productos (nombre, precio, categoria_id) VALUES ('Cable', 9, 1);\nUPDATE productos SET precio = 10 WHERE id = 5;\nDELETE FROM productos WHERE id = 5;",
+        columns: ['paso', 'lo que ocurrió'], expectedRows: [['INSERT', 'Cable añadido con id 5 y precio 9'], ['UPDATE', 'El precio de Cable cambió a 10'], ['DELETE', 'Se borró solo la fila con id 5']], ignoreOrder: true
+      }
+    ];
+
+    /* =====================================================================
        21 EJERCICIOS INTERACTIVOS COMPLETOS (A1–A6, ST1–ST5, C1–C5, E1–E5)
        ===================================================================== */
     const EXERCISES = {
@@ -2727,6 +2870,7 @@
        ===================================================================== */
     let route = 'home';
     let tab = 'apuntes';
+    let sqlStepIndex = 0;
     let curChap = { A: 'A1', BD: 'B1', C: 'C1', E: 'E1', F: 'F1' };
     let curEx = { A: 0, BD: 0, C: 0, E: 0 };
 
@@ -2756,6 +2900,7 @@
       const items = [
         { group: 'General' },
         { id: 'home', label: 'Inicio', count: '' },
+        { id: 'sql', label: 'Aprender MySQL', count: SQL_LESSONS.filter(lesson => state.exDone[lesson.id]).length + '/' + SQL_LESSONS.length },
         { group: 'Módulos' },
         { id: 'A', label: 'Módulo A: Bases de datos y diseño web', count: countModProgress('A') },
         { id: 'BD', label: 'Módulos B y D: Retos cronometrados', count: countModProgress('BD') },
@@ -2806,11 +2951,196 @@
       const r = document.getElementById('reader');
       r.classList.remove('wide');
       if (route === 'home') { setBreadcrumb(['Inicio']); renderHome(r); }
+      else if (route === 'sql') { setBreadcrumb(['Aprender', 'MySQL paso a paso']); renderSQLCourse(r); }
       else if (route === 'A' || route === 'BD' || route === 'C' || route === 'E') { setBreadcrumb(['Módulos', MODULES[route].short]); renderModule(r, route); }
       else if (route === 'F') { setBreadcrumb(['Módulos', MODULES.F.short]); renderModuleF(r); }
       else if (route === 'quiz') { setBreadcrumb(['Práctica', 'Simulacro (Test)']); renderQuizHome(r); }
       else if (route === 'review') { setBreadcrumb(['Práctica', 'Repaso inteligente']); renderReviewHome(r); }
       else if (route === 'cheatsheet') { r.classList.add('wide'); setBreadcrumb(['Práctica', 'Chuleta']); renderCheatsheet(r); }
+    }
+
+    async function executeSQLLesson(step, source) {
+      if (typeof window.initSqlJs !== 'function') throw new Error('No se pudo cargar el motor SQL local. Recarga la página y vuelve a intentarlo.');
+      if (!sqlEnginePromise) {
+        sqlEnginePromise = window.initSqlJs({ locateFile: file => new URL('assets/' + file, document.baseURI).toString() });
+      }
+      const SQL = await sqlEnginePromise;
+      const db = new SQL.Database();
+      try {
+        db.run('CREATE TABLE productos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, precio REAL NOT NULL, categoria_id INTEGER NOT NULL)');
+        db.run('CREATE TABLE categorias (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL)');
+        const insertProduct = db.prepare('INSERT INTO productos (id, nombre, precio, categoria_id) VALUES (?, ?, ?, ?)');
+        SQL_SEED_PRODUCTS.forEach(row => insertProduct.run(row));
+        insertProduct.free();
+        const insertCategory = db.prepare('INSERT INTO categorias (id, nombre) VALUES (?, ?)');
+        SQL_SEED_CATEGORIES.forEach(row => insertCategory.run(row));
+        insertCategory.free();
+
+        const statements = source.split(';').map(statement => statement.trim()).filter(Boolean);
+        if (!statements.length) throw new Error('Escribe una consulta antes de ejecutarla.');
+
+        if (step.id !== 'SQL7') {
+          if (statements.length !== 1 || !/^select\b/i.test(statements[0])) {
+            throw new Error('En este reto puedes ejecutar una sola consulta SELECT. Tus datos de práctica se mantienen intactos.');
+          }
+          const tables = db.exec(statements[0]);
+          if (!tables.length) throw new Error('La consulta se ejecutó, pero no devolvió filas. Revisa las columnas que estás pidiendo.');
+          return { columns: tables[0].columns, values: tables[0].values };
+        }
+
+        const expectedTypes = ['INSERT', 'UPDATE', 'DELETE'];
+        if (statements.length !== expectedTypes.length) throw new Error('Este reto necesita exactamente tres sentencias: INSERT, UPDATE y DELETE.');
+        const outcomes = [];
+        statements.forEach((statement, index) => {
+          const type = (statement.match(/^([a-z]+)/i) || [])[1]?.toUpperCase();
+          if (type !== expectedTypes[index]) throw new Error('Orden esperado: primero INSERT, luego UPDATE y al final DELETE.');
+          if (type === 'UPDATE' || type === 'DELETE') {
+            const where = statement.match(/\bWHERE\b([\s\S]*)$/i);
+            if (!where || !/(?:\bid\s*=\s*5\b|\bnombre\s*=\s*['"]Cable['"])/i.test(where[1])) {
+              throw new Error(type + ' no se ejecutó: limita el cambio a Cable con WHERE id = 5 (o WHERE nombre = \'Cable\').');
+            }
+          }
+          db.run(statement);
+          const cable = db.exec("SELECT id, nombre, precio FROM productos WHERE nombre = 'Cable'");
+          const row = cable[0]?.values[0];
+          if (index === 0) {
+            if (!row || String(row[0]) !== '5' || String(row[2]) !== '9') throw new Error('Tras INSERT, Cable debe quedar con id 5 y precio 9. Comprueba columnas y valores.');
+            outcomes.push(['INSERT', 'Cable añadido con id 5 y precio 9']);
+          } else if (index === 1) {
+            if (!row || String(row[2]) !== '10') throw new Error('Tras UPDATE, Cable debe quedar a 10 €. Revisa SET y WHERE.');
+            outcomes.push(['UPDATE', 'El precio de Cable cambió a 10']);
+          } else {
+            if (row) throw new Error('Tras DELETE, Cable todavía existe. Revisa la condición WHERE.');
+            outcomes.push(['DELETE', 'Se borró solo la fila con id 5']);
+          }
+        });
+        return { columns: ['paso', 'lo que ocurrió'], values: outcomes };
+      } finally {
+        db.close();
+      }
+    }
+
+    function sqlResultTable(columns, rows) {
+      return '<div class="table-wrap"><table><thead><tr>' + columns.map(column => '<th scope="col">' + escapeHtml(column) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(row => '<tr>' + row.map(value => '<td>' + escapeHtml(value === null ? 'NULL' : value) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+    }
+
+    function renderSQLCourse(el) {
+      const stepIndex = Math.max(0, Math.min(SQL_LESSONS.length - 1, sqlStepIndex));
+      const step = SQL_LESSONS[stepIndex];
+      const savedCode = state.exCode[step.id] !== undefined ? state.exCode[step.id] : step.starter;
+      const recalled = Number.isInteger(state.sqlRecall[step.id]);
+      const completed = SQL_LESSONS.filter(lesson => state.exDone[lesson.id]).length;
+      const isDone = !!state.exDone[step.id];
+      const productRows = SQL_SEED_PRODUCTS.map(row => '<tr>' + row.map(cell => '<td>' + escapeHtml(cell) + '</td>').join('') + '</tr>').join('');
+      const categoryRows = SQL_SEED_CATEGORIES.map(row => '<tr>' + row.map(cell => '<td>' + escapeHtml(cell) + '</td>').join('') + '</tr>').join('');
+      const options = step.prediction.options.map((option, index) => '<button type="button" class="sql-option ' + (recalled && state.sqlRecall[step.id] === index ? 'selected' : '') + '" data-sql-predict="' + index + '" aria-pressed="' + (recalled && state.sqlRecall[step.id] === index) + '" ' + (recalled ? 'disabled' : '') + '>' + escapeHtml(option) + '</button>').join('');
+      const predictionFeedback = recalled
+        ? '<p class="sql-prediction-feedback" role="status"><strong>' + (state.sqlRecall[step.id] === step.prediction.answer ? 'Bien visto.' : 'No pasa nada: ya tienes la corrección.') + '</strong> ' + escapeHtml(step.prediction.explanation) + '</p>'
+        : '<p class="sql-prediction-feedback">Elige lo que recuerdes. Fallar no resta puntos; intentar recordarlo antes de ver la solución es parte de la práctica.</p>';
+      const tablesMarkup =
+        '<div class="sql-tables">' +
+          '<section class="sql-data-table"><h3>productos</h3><div class="table-wrap"><table><thead><tr><th>id</th><th>nombre</th><th>precio</th><th>categoria_id</th></tr></thead><tbody>' + productRows + '</tbody></table></div></section>' +
+          '<section class="sql-data-table"><h3>categorias</h3><div class="table-wrap"><table><thead><tr><th>id</th><th>nombre</th></tr></thead><tbody>' + categoryRows + '</tbody></table></div></section>' +
+        '</div>';
+
+      el.innerHTML =
+        '<section class="sql-course" aria-labelledby="sql-title">' +
+          '<div class="sql-course-head"><div><div class="kicker">Laboratorio SQL · ' + SQL_LESSONS.length + ' retos prácticos</div><h1 id="sql-title">Aprende ejecutando</h1><p>Una idea corta, un ejemplo y una práctica. Después predices qué hará la consulta, la escribes y compruebas el resultado con datos de prueba.</p></div></div>' +
+          '<div class="progress-track" role="progressbar" aria-label="Progreso de MySQL" aria-valuemin="0" aria-valuemax="' + SQL_LESSONS.length + '" aria-valuenow="' + completed + '"><div class="progress-fill" style="width:' + Math.round(completed / SQL_LESSONS.length * 100) + '%"></div></div>' +
+          '<p class="exercise-note">' + completed + ' de ' + SQL_LESSONS.length + ' retos superados. Predicciones y progreso guardados en este navegador.</p>' +
+          '<nav class="sql-step-list" aria-label="Retos SQL">' +
+            SQL_LESSONS.map((lesson, i) => '<button type="button" class="sql-step-button" data-sql-step="' + i + '" aria-current="' + (i === stepIndex ? 'step' : 'false') + '"><span class="dot ' + (state.exDone[lesson.id] ? 'done' : '') + '"></span><span>' + (i + 1) + '. ' + escapeHtml(lesson.concept) + '</span></button>').join('') +
+          '</nav>' +
+          '<section class="sql-lesson-card" aria-labelledby="sql-lesson-title">' +
+            '<div class="sql-lesson-meta">Reto ' + (stepIndex + 1) + ' de ' + SQL_LESSONS.length + ' · ' + escapeHtml(step.time) + '</div>' +
+            '<div class="head-row"><h2 id="sql-lesson-title">' + escapeHtml(step.title) + '</h2><span class="status-label ' + (isDone ? 'done' : '') + '" id="sql-status">' + (isDone ? 'Superado' : 'Pendiente') + '</span></div>' +
+            '<p><strong>La idea:</strong> ' + escapeHtml(step.idea) + '</p>' +
+            '<p><strong>Tu misión:</strong> ' + escapeHtml(step.goal) + '</p>' +
+            '<fieldset class="sql-prediction"><legend>Comprueba que se entiende</legend><p>' + escapeHtml(step.prediction.question) + '</p><div class="sql-options">' + options + '</div>' + predictionFeedback + '</fieldset>' +
+            (recalled ?
+              '<div class="sql-workbench">' +
+                '<section class="sql-data-panel" aria-label="Tablas de práctica"><div class="sql-panel-heading"><strong>Base de datos de práctica</strong><span>se reinicia en cada reto</span></div>' + tablesMarkup + '</section>' +
+                '<section class="sql-editor-panel" aria-label="Editor y resultado"><div class="sql-panel-heading"><strong>Tu consulta</strong><span>SQL local</span></div><label class="sr-only" for="sql-editor">Escribe una consulta SQL</label><textarea id="sql-editor" class="code-editor sql-editor" spellcheck="false" aria-label="Consulta SQL para el ejercicio">' + escapeHtml(savedCode) + '</textarea>' +
+                  '<div class="controls-row"><button type="button" class="btn btn-primary" id="sql-run">Ejecutar consulta</button><button type="button" class="btn btn-sm" id="sql-hint" aria-expanded="false">Ver pista</button><button type="button" class="btn btn-sm" id="sql-solution" aria-expanded="false">Ver solución</button><button type="button" class="btn btn-sm" id="sql-reset">Reiniciar</button></div>' +
+                  '<div class="reveal-panel" id="sql-hint-panel">' + escapeHtml(step.idea + ' ' + step.hint) + '</div><div class="reveal-panel" id="sql-solution-panel">' + codeBlock(step.solution, 'UNA POSIBLE SOLUCIÓN') + '</div>' +
+                  '<div id="sql-feedback" class="sql-feedback" aria-live="polite"></div></section>' +
+              '</div>' : '<p class="exercise-note">Responde arriba para abrir el laboratorio. No hace falta acertar.</p>') +
+          '</section>' +
+          '<div class="pager">' +
+            (stepIndex > 0 ? '<button type="button" class="btn btn-sm" data-sql-step="' + (stepIndex - 1) + '">← Anterior</button>' : '<span></span>') +
+            (stepIndex < SQL_LESSONS.length - 1 ? '<button type="button" class="btn btn-primary btn-sm" data-sql-step="' + (stepIndex + 1) + '">Siguiente →</button>' : '<button type="button" class="btn btn-primary btn-sm" data-nav="home">Terminar</button>') +
+          '</div>' +
+          '<p class="sql-course-foot">Ejercicios originales basados en temas del <a href="https://github.com/mouredev/hello-sql" target="_blank" rel="noopener noreferrer">curso Hello SQL de MoureDev</a> y la <a href="https://www.w3schools.com/sql/" target="_blank" rel="noopener noreferrer">referencia y ejercicios SQL de W3Schools</a>; no se copian sus enunciados. Las consultas se ejecutan en el navegador con sql.js (SQLite/WebAssembly), usando SQL básico compartido con MySQL; no se conecta ni modifica ningún servidor.</p>' +
+        '</section>';
+
+      el.querySelectorAll('[data-sql-step]').forEach(button => button.addEventListener('click', () => {
+        sqlStepIndex = Number(button.getAttribute('data-sql-step'));
+        renderSQLCourse(el);
+      }));
+      el.querySelectorAll('[data-sql-predict]').forEach(button => button.addEventListener('click', () => {
+        state.sqlRecall[step.id] = Number(button.getAttribute('data-sql-predict'));
+        saveState();
+        renderSQLCourse(el);
+      }));
+      if (!recalled) return;
+
+      const editor = el.querySelector('#sql-editor');
+      editor.addEventListener('input', () => {
+        state.exCode[step.id] = editor.value;
+        saveState();
+      });
+      const toggleReveal = (buttonId, panelId) => {
+        const button = el.querySelector(buttonId);
+        const panel = el.querySelector(panelId);
+        button.addEventListener('click', () => {
+          const open = !panel.classList.contains('open');
+          panel.classList.toggle('open', open);
+          button.setAttribute('aria-expanded', String(open));
+          button.textContent = (open ? 'Ocultar ' : 'Ver ') + (buttonId === '#sql-hint' ? 'pista' : 'solución');
+        });
+      };
+      toggleReveal('#sql-hint', '#sql-hint-panel');
+      toggleReveal('#sql-solution', '#sql-solution-panel');
+      el.querySelector('#sql-reset').addEventListener('click', () => {
+        editor.value = step.starter;
+        state.exCode[step.id] = step.starter;
+        delete state.exDone[step.id];
+        delete state.sqlRecall[step.id];
+        saveState();
+        renderSQLCourse(el);
+      });
+      el.querySelector('#sql-run').addEventListener('click', async event => {
+        const button = event.currentTarget;
+        const feedback = el.querySelector('#sql-feedback');
+        button.disabled = true;
+        button.textContent = 'Ejecutando…';
+        feedback.innerHTML = '';
+        try {
+          const result = await executeSQLLesson(step, editor.value);
+          const actualColumns = result.columns.map(column => String(column).toLowerCase());
+          const wantedColumns = (step.columns || []).map(column => String(column).toLowerCase());
+          const actualRows = result.values.map(row => row.map(value => value === null ? 'NULL' : String(value)));
+          const wantedRows = (step.expectedRows || []).map(row => row.map(value => String(value)));
+          const sortRows = rows => rows.map(row => JSON.stringify(row)).sort();
+          const rowsMatch = step.ignoreOrder ? JSON.stringify(sortRows(actualRows)) === JSON.stringify(sortRows(wantedRows)) : JSON.stringify(actualRows) === JSON.stringify(wantedRows);
+          const passed = JSON.stringify(actualColumns) === JSON.stringify(wantedColumns) && rowsMatch;
+          if (passed) state.exDone[step.id] = true;
+          saveState();
+          const status = el.querySelector('#sql-status');
+          status.textContent = state.exDone[step.id] ? 'Superado' : 'Pendiente';
+          status.classList.toggle('done', !!state.exDone[step.id]);
+          const refreshedProgress = el.querySelector('.exercise-note');
+          if (refreshedProgress) refreshedProgress.textContent = SQL_LESSONS.filter(lesson => state.exDone[lesson.id]).length + ' de ' + SQL_LESSONS.length + ' retos superados. Predicciones y progreso guardados en este navegador.';
+          feedback.innerHTML = '<div class="callout ' + (passed ? 'ok' : 'err') + '"><div class="callout-title">' + (passed ? 'Resultado correcto' : 'Tu consulta sí se ejecutó') + '</div><p>' + (passed ? 'Lo has deducido y confirmado con datos. Ahora puedes pasar al siguiente reto o volver a intentarlo sin penalización.' : 'Compara las columnas y filas reales de abajo con la misión; ajusta el SQL y ejecútalo otra vez.') + '</p></div><div class="sql-result-label">Filas devueltas por el motor SQL</div>' + sqlResultTable(result.columns, result.values);
+        } catch (error) {
+          feedback.innerHTML = '<div class="callout err"><div class="callout-title">SQL no ejecutado</div><p>' + escapeHtml(error && error.message ? error.message : 'Hay un error en la consulta.') + '</p></div>';
+        } finally {
+          if (button.isConnected) {
+            button.disabled = false;
+            button.textContent = 'Ejecutar consulta';
+          }
+        }
+      });
     }
 
     /* =====================================================================
@@ -2853,7 +3183,7 @@
           '<p class="lead home-lead">Aprende a crear páginas con HTML y CSS, añade interacción con JavaScript y conecta tus proyectos con APIs y bases de datos. Avanza con ejemplos guiados y retos prácticos; no necesitas experiencia previa.</p>' +
           '<p class="home-meta">Puedes usar esta guía sin conexión. Solo los enlaces externos necesitan Internet.</p>' +
           '<div class="home-actions">' +
-            '<button type="button" class="btn btn-primary" data-nav="A" data-chap="A5">Empezar: estructura HTML</button>' +
+            '<button type="button" class="btn btn-primary" data-nav="sql">Aprender MySQL · ' + SQL_LESSONS.length + ' ejercicios</button>' +
             '<a class="btn" href="#modules">Ver todos los módulos</a>' +
           '</div>' +
         '</section>' +
